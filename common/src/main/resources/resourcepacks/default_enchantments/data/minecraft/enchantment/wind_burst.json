@@ -5,8 +5,9 @@
   "supported_items": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "wind_burst",
+      "group": "wind_burst.applicability",
       "property": "supported_items"
     },
     "fallback": "#minecraft:enchantable/mace"
@@ -14,6 +15,7 @@
   "weight": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "wind_burst",
       "property": "weight"
@@ -23,6 +25,7 @@
   "max_level": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "wind_burst",
       "property": "max_level"
@@ -33,8 +36,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "wind_burst",
+        "group": "wind_burst.cost",
         "property": "min_cost_base"
       },
       "fallback": 15
@@ -42,8 +46,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "wind_burst",
+        "group": "wind_burst.cost",
         "property": "min_cost_per_level"
       },
       "fallback": 9
@@ -53,8 +58,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "wind_burst",
+        "group": "wind_burst.cost",
         "property": "max_cost_base"
       },
       "fallback": 65
@@ -62,8 +68,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "wind_burst",
+        "group": "wind_burst.cost",
         "property": "max_cost_per_level"
       },
       "fallback": 9
@@ -72,8 +79,9 @@
   "anvil_cost": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "wind_burst",
+      "group": "wind_burst.cost",
       "property": "anvil_cost"
     },
     "fallback": 4
@@ -81,8 +89,9 @@
   "slots": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "wind_burst",
+      "group": "wind_burst.applicability",
       "property": "slots"
     },
     "fallback": [
@@ -96,40 +105,51 @@
         "affected": "attacker",
         "effect": {
           "knockback_multiplier": {
-            "values": [
-              1.2,
-              1.75,
-              2.2
-            ],
-            "fallback": {
-              "base_config": {
-                "mod_id": "enchantment_core",
-                "category": "enchantment",
-                "group": "wind_burst",
-                "property": "knockback_multiplier_fallback_base"
+            "id": "knockback_multiplier",
+            "value": {
+              "values": [
+                1.2,
+                1.75,
+                2.2
+              ],
+              "fallback": {
+                "base_config": {
+                  "mod_id": "enchantment_core",
+                  "config_id": "enchantments",
+                  "category": "enchantment",
+                  "group": "wind_burst",
+                  "property": "knockback_multiplier_fallback_base"
+                },
+                "base_default": 1.5,
+                "per_level_config": {
+                  "mod_id": "enchantment_core",
+                  "config_id": "enchantments",
+                  "category": "enchantment",
+                  "group": "wind_burst",
+                  "property": "knockback_multiplier_fallback_per_level"
+                },
+                "per_level_default": 0.35,
+                "type": "enchantment_core:configurable_linear"
               },
-              "base_default": 1.5,
-              "per_level_config": {
-                "mod_id": "enchantment_core",
-                "category": "enchantment",
-                "group": "wind_burst",
-                "property": "knockback_multiplier_fallback_per_level"
-              },
-              "per_level_default": 0.35,
-              "type": "enchantment_core:configurable_linear"
+              "type": "minecraft:lookup"
             },
-            "type": "minecraft:lookup"
+            "type": "enchantment_core:pointer"
           },
           "immune_blocks": "#minecraft:blocks_wind_charge_explosions",
           "radius": {
-            "config": {
-              "mod_id": "enchantment_core",
-              "category": "enchantment",
-              "group": "wind_burst",
-              "property": "radius"
+            "id": "radius",
+            "value": {
+              "config": {
+                "mod_id": "enchantment_core",
+                "config_id": "enchantments",
+                "category": "enchantment",
+                "group": "wind_burst",
+                "property": "radius"
+              },
+              "default_value": 3.5,
+              "type": "enchantment_core:configurable_constant"
             },
-            "default_value": 3.5,
-            "type": "enchantment_core:configurable_constant"
+            "type": "enchantment_core:pointer"
           },
           "block_interaction": "trigger",
           "small_particle": {

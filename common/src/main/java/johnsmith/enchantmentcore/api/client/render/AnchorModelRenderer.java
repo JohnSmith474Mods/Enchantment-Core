@@ -18,12 +18,12 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 @FunctionalInterface
 public interface AnchorModelRenderer {
     /**
-     * Submits custom model geometry to the render graph for the specified anchor render state.
+     * Submits custom 3D model geometry to the render graph for the specified anchor render state.
      *
      * @param state             The extracted render state data for the anchor entity.
      * @param poseStack         The active transformation matrix stack.
-     * @param nodeCollector     The graph-based geometry collector for deferred rendering.
-     * @param cameraRenderState Active camera state data, including packed light values and culling frustums.
+     * @param nodeCollector     The {@link SubmitNodeCollector} receiving custom geometry or model submissions.
+     * @param cameraRenderState Active camera state data, including packed light values and culling frustums (may be {@code null} inside off-world GUI previews).
      */
     void submit(SpellFieldAnchorRenderState state, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState);
 }

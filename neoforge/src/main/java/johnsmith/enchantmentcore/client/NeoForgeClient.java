@@ -2,8 +2,6 @@ package johnsmith.enchantmentcore.client;
 
 import johnsmith.enchantmentcore.Constants;
 import johnsmith.enchantmentcore.api.registry.EnchantmentCoreEntities;
-import johnsmith.enchantmentcore.client.debug.SpellFieldDebugRenderer;
-import johnsmith.enchantmentcore.client.debug.SpellFieldDebugTracker;
 import johnsmith.enchantmentcore.client.render.SpellFieldAnchorRenderer;
 
 import net.neoforged.api.distmarker.Dist;
@@ -28,6 +26,6 @@ public class NeoForgeClient {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        SpellFieldDebugTracker.tick();
+        CommonClient.tick();
     }
 }

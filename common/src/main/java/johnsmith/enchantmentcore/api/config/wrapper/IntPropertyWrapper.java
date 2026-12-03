@@ -1,6 +1,6 @@
 package johnsmith.enchantmentcore.api.config.wrapper;
 
-import johnsmith.configoverhauled.api.Property;
+import johnsmith.configoverhauled.api.core.property.Property;
 import johnsmith.configoverhauled.api.data.ConfigDescription;
 
 /**

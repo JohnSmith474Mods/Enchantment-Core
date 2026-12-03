@@ -1,0 +1,99 @@
+{
+  "description": {
+    "translate": "enchantment.minecraft.bane_of_arthropods"
+  },
+  "supported_items": "#minecraft:enchantable/weapon",
+  "primary_items": "#minecraft:enchantable/melee_weapon",
+  "weight": 5,
+  "max_level": 5,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 8
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "#minecraft:exclusive_set/damage",
+  "effects": {
+    "minecraft:damage": [
+      {
+        "effect": {
+          "value": {
+            "type": "enchantment_core:pointer",
+            "id": "value",
+            "value": {
+              "base": 2.5,
+              "per_level_above_first": 2.5,
+              "type": "minecraft:linear"
+            }
+          },
+          "type": "minecraft:add"
+        },
+        "requirements": {
+          "predicate": {
+            "minecraft:entity_type": "#minecraft:sensitive_to_bane_of_arthropods"
+          },
+          "entity": "this",
+          "type": "minecraft:entity_properties"
+        }
+      }
+    ],
+    "minecraft:post_attack": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "to_apply": "minecraft:slowness",
+          "min_duration": {
+            "type": "enchantment_core:pointer",
+            "id": "min_duration",
+            "value": 1.5
+          },
+          "max_duration": {
+            "type": "enchantment_core:pointer",
+            "id": "max_duration",
+            "value": {
+              "base": 1.5,
+              "per_level_above_first": 0.5,
+              "type": "minecraft:linear"
+            }
+          },
+          "min_amplifier": {
+            "type": "enchantment_core:pointer",
+            "id": "min_amplifier",
+            "value": 3.0
+          },
+          "max_amplifier": {
+            "type": "enchantment_core:pointer",
+            "id": "max_amplifier",
+            "value": 3.0
+          },
+          "type": "minecraft:apply_mob_effect"
+        },
+        "requirements": {
+          "terms": [
+            {
+              "predicate": {
+                "minecraft:entity_type": "#minecraft:sensitive_to_bane_of_arthropods"
+              },
+              "entity": "this",
+              "type": "minecraft:entity_properties"
+            },
+            {
+              "predicate": {
+                "is_direct": true
+              },
+              "type": "minecraft:damage_source_properties"
+            }
+          ],
+          "type": "minecraft:all_of"
+        }
+      }
+    ]
+  }
+}

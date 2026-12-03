@@ -56,8 +56,7 @@ public final class ConfigurableConstantValue extends FloatPropertyListener imple
      */
     @Override
     public float calculate(int level) {
-        this.resolveProperty(false);
-        return (Float) this.cachedProperty.get();
+        return this.get();
     }
 
     /**

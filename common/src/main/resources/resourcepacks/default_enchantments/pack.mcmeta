@@ -2,6 +2,6 @@
   "pack": {
     "min_format": 121,
     "max_format": 121,
-    "description": "Default Enchantments with live configuration functionality"
+    "description": "Default Enchantments with live configuration and dynamic tooltip data"
   }
 }

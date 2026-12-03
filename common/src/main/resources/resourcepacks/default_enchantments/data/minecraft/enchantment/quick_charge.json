@@ -5,8 +5,9 @@
   "supported_items": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "quick_charge",
+      "group": "quick_charge.applicability",
       "property": "supported_items"
     },
     "fallback": "#minecraft:enchantable/crossbow"
@@ -14,6 +15,7 @@
   "weight": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "quick_charge",
       "property": "weight"
@@ -23,6 +25,7 @@
   "max_level": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "quick_charge",
       "property": "max_level"
@@ -33,8 +36,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "quick_charge",
+        "group": "quick_charge.cost",
         "property": "min_cost_base"
       },
       "fallback": 12
@@ -42,8 +46,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "quick_charge",
+        "group": "quick_charge.cost",
         "property": "min_cost_per_level"
       },
       "fallback": 20
@@ -53,8 +58,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "quick_charge",
+        "group": "quick_charge.cost",
         "property": "max_cost_base"
       },
       "fallback": 50
@@ -62,8 +68,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "quick_charge",
+        "group": "quick_charge.cost",
         "property": "max_cost_per_level"
       },
       "fallback": 0
@@ -72,8 +79,9 @@
   "anvil_cost": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "quick_charge",
+      "group": "quick_charge.cost",
       "property": "anvil_cost"
     },
     "fallback": 2
@@ -81,8 +89,9 @@
   "slots": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "quick_charge",
+      "group": "quick_charge.applicability",
       "property": "slots"
     },
     "fallback": [
@@ -93,21 +102,27 @@
   "effects": {
     "minecraft:crossbow_charge_time": {
       "value": {
-        "base_config": {
-          "mod_id": "enchantment_core",
-          "category": "enchantment",
-          "group": "quick_charge",
-          "property": "value_base"
+        "id": "value",
+        "value": {
+          "base_config": {
+            "mod_id": "enchantment_core",
+            "config_id": "enchantments",
+            "category": "enchantment",
+            "group": "quick_charge",
+            "property": "value_base"
+          },
+          "base_default": -0.25,
+          "per_level_config": {
+            "mod_id": "enchantment_core",
+            "config_id": "enchantments",
+            "category": "enchantment",
+            "group": "quick_charge",
+            "property": "value_per_level"
+          },
+          "per_level_default": -0.25,
+          "type": "enchantment_core:configurable_linear"
         },
-        "base_default": -0.25,
-        "per_level_config": {
-          "mod_id": "enchantment_core",
-          "category": "enchantment",
-          "group": "quick_charge",
-          "property": "value_per_level"
-        },
-        "per_level_default": -0.25,
-        "type": "enchantment_core:configurable_linear"
+        "type": "enchantment_core:pointer"
       },
       "type": "minecraft:add"
     },

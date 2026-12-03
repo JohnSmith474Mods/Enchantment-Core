@@ -5,17 +5,24 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
+import johnsmith.enchantmentcore.Constants;
 import johnsmith.enchantmentcore.api.enchantment.value.DiminishingReturnsValue;
+import johnsmith.enchantmentcore.api.enchantment.value.NegateValue;
+import johnsmith.enchantmentcore.api.enchantment.value.PointerValue;
 import johnsmith.enchantmentcore.api.enchantment.value.PolynomialValue;
+import johnsmith.enchantmentcore.api.enchantment.value.ProbabilisticValue;
+import johnsmith.enchantmentcore.api.enchantment.value.configurable.ConfigurableClampedValue;
 import johnsmith.enchantmentcore.api.enchantment.value.configurable.ConfigurableConstantValue;
 import johnsmith.enchantmentcore.api.enchantment.value.configurable.ConfigurableDiminishingReturnsValue;
 import johnsmith.enchantmentcore.api.enchantment.value.configurable.ConfigurableLevelsSquaredValue;
 import johnsmith.enchantmentcore.api.enchantment.value.configurable.ConfigurableLinearValue;
 import johnsmith.enchantmentcore.api.enchantment.value.configurable.ConfigurablePolynomialValue;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 
 /**
@@ -56,8 +63,8 @@ public class ValueExporterRegistry {
         T exportFrom(S source);
     }
 
-    /** Internal map binding configurable value type identifiers to their {@link ValueExporter} delegates. */
-    private static final Map<String, ValueExporter> REGISTRY = new HashMap<>();
+    /** Thread-safe map binding configurable value type identifiers to their {@link ValueExporter} delegates. */
+    private static final Map<String, ValueExporter> REGISTRY = new ConcurrentHashMap<>();
 
     /**
      * Registers a {@link ValueExporter} for a specific configurable {@link LevelBasedValue} type identifier.
@@ -66,7 +73,17 @@ public class ValueExporterRegistry {
      * @param exporter           The {@link ValueExporter} responsible for unwrapping that type.
      */
     public static void register(String configurableTypeId, ValueExporter exporter) {
-        REGISTRY.put(configurableTypeId, exporter);
+        REGISTRY.put(Objects.requireNonNull(configurableTypeId, "configurableTypeId"), Objects.requireNonNull(exporter, "exporter"));
+    }
+
+    /**
+     * Registers a {@link ValueExporter} for a specific configurable {@link LevelBasedValue} type {@link Identifier}.
+     *
+     * @param configurableTypeId The {@link Identifier} of the configurable value type.
+     * @param exporter           The {@link ValueExporter} responsible for unwrapping that type.
+     */
+    public static void register(Identifier configurableTypeId, ValueExporter exporter) {
+        register(Objects.requireNonNull(configurableTypeId, "configurableTypeId").toString(), exporter);
     }
 
     /**
@@ -76,7 +93,17 @@ public class ValueExporterRegistry {
      * @return The registered {@link ValueExporter}, or {@code null} if none is bound.
      */
     public static ValueExporter get(String configurableTypeId) {
-        return REGISTRY.get(configurableTypeId);
+        return configurableTypeId != null ? REGISTRY.get(configurableTypeId) : null;
+    }
+
+    /**
+     * Retrieves the {@link ValueExporter} registered for the specified configurable type {@link Identifier}.
+     *
+     * @param configurableTypeId The {@link Identifier} of the configurable value type.
+     * @return The registered {@link ValueExporter}, or {@code null} if none is bound.
+     */
+    public static ValueExporter get(Identifier configurableTypeId) {
+        return configurableTypeId != null ? REGISTRY.get(configurableTypeId.toString()) : null;
     }
 
     /**
@@ -103,94 +130,180 @@ public class ValueExporterRegistry {
     }
 
     /**
+     * Convenience overload of {@link #bindCodecs(MapCodec, MapCodec, String, CodecExporter)} accepting
+     * an {@link Identifier} for {@code targetType}.
+     */
+    public static <S, T> ValueExporter bindCodecs(MapCodec<S> sourceCodec, MapCodec<T> targetCodec, Identifier targetType, CodecExporter<S, T> exporter) {
+        return bindCodecs(sourceCodec, targetCodec, Objects.requireNonNull(targetType, "targetType").toString(), exporter);
+    }
+
+    /**
      * Evaluates a JSON element representing a {@link LevelBasedValue} and recursively unwraps any
-     * configurable wrappers into static definitions.
+     * configurable wrappers into static definitions ({@link TransformationScope#CONFIGURABLE}).
      *
      * @param element The JSON element to export.
      * @return The unwrapped static JSON element, or the original element if not a recognized configurable type.
      */
     public static JsonElement exportLevelBasedValue(JsonElement element) {
+        return exportLevelBasedValue(element, TransformationScope.CONFIGURABLE);
+    }
+
+    /**
+     * Evaluates a JSON element representing a {@link LevelBasedValue} and recursively unwraps
+     * wrappers matching {@code scope}:
+     * <ul>
+     *   <li>{@link TransformationScope#CONFIGURABLE}: strips {@code configurable_*} wrappers while keeping {@code pointer} nodes intact.</li>
+     *   <li>{@link TransformationScope#POINTER}: strips {@code enchantment_core:pointer} wrappers while preserving {@code configurable_*} nodes.</li>
+     *   <li>{@link TransformationScope#FULL}: strips both {@code pointer} and {@code configurable_*} layers.</li>
+     * </ul>
+     *
+     * @param element The JSON element to export.
+     * @param scope   The {@link TransformationScope} governing which layers are stripped.
+     * @return The exported JSON element.
+     */
+    public static JsonElement exportLevelBasedValue(JsonElement element, TransformationScope scope) {
         if (!element.isJsonObject()) return element;
         JsonObject obj = element.getAsJsonObject();
 
         String type = "minecraft:constant";
-        if (obj.has("type")) {
+        if (obj.has("type") && obj.get("type").isJsonPrimitive()) {
             type = obj.get("type").getAsString();
         }
-
-        ValueExporter exporter = get(type);
-        if (exporter != null) {
-            return exporter.exportFrom(obj);
+        if (!type.contains(":")) {
+            type = "minecraft:" + type;
         }
 
-        if (type.equals("minecraft:fraction") || type.equals("fraction")) {
-            if (obj.has("numerator")) obj.add("numerator", exportLevelBasedValue(obj.get("numerator")));
-            if (obj.has("denominator")) obj.add("denominator", exportLevelBasedValue(obj.get("denominator")));
-        } else if (type.equals("minecraft:lookup") || type.equals("lookup")) {
-            if (obj.has("fallback")) obj.add("fallback", exportLevelBasedValue(obj.get("fallback")));
+        // Pointer handling (always scope-aware)
+        if ("enchantment_core:pointer".equals(type)) {
+            if (scope.includesPointer()) {
+                return obj.has("value") ? exportLevelBasedValue(obj.get("value"), scope) : obj;
+            }
+            JsonObject out = obj.deepCopy();
+            if (out.has("value")) {
+                out.add("value", exportLevelBasedValue(out.get("value"), scope));
+            }
+            return out;
+        }
+
+        // Configurable Clamped needs scope-aware recursion into its inner "value"
+        if ("enchantment_core:configurable_clamped".equals(type)) {
+            if (scope.includesConfigurable()) {
+                JsonObject out = new JsonObject();
+                out.addProperty("type", "minecraft:clamped");
+                if (obj.has("value")) out.add("value", exportLevelBasedValue(obj.get("value"), scope));
+                out.addProperty("min", obj.has("min_default") ? obj.get("min_default").getAsFloat() : 0.0f);
+                out.addProperty("max", obj.has("max_default") ? obj.get("max_default").getAsFloat() : 0.0f);
+                return out;
+            }
+            JsonObject out = obj.deepCopy();
+            if (out.has("value")) {
+                out.add("value", exportLevelBasedValue(out.get("value"), scope));
+            }
+            return out;
+        }
+
+        // Composite / pass-through LBV nodes recurse regardless of scope
+        if ("minecraft:clamped".equals(type) || "enchantment_core:negative".equals(type) || "enchantment_core:negate".equals(type)) {
+            JsonObject out = obj.deepCopy();
+            if (out.has("value")) out.add("value", exportLevelBasedValue(out.get("value"), scope));
+            return out;
+        }
+        if ("enchantment_core:probabilistic".equals(type)) {
+            JsonObject out = obj.deepCopy();
+            if (out.has("chance")) out.add("chance", exportLevelBasedValue(out.get("chance"), scope));
+            return out;
+        }
+        if ("minecraft:fraction".equals(type)) {
+            JsonObject out = obj.deepCopy();
+            if (out.has("numerator")) out.add("numerator", exportLevelBasedValue(out.get("numerator"), scope));
+            if (out.has("denominator")) out.add("denominator", exportLevelBasedValue(out.get("denominator"), scope));
+            return out;
+        }
+        if ("minecraft:lookup".equals(type)) {
+            JsonObject out = obj.deepCopy();
+            if (out.has("fallback")) out.add("fallback", exportLevelBasedValue(out.get("fallback"), scope));
+            return out;
+        }
+
+        // Configurable exporters only run when scope includes CONFIGURABLE
+        if (scope.includesConfigurable()) {
+            ValueExporter exporter = get(type);
+            if (exporter != null) {
+                return exporter.exportFrom(obj);
+            }
         }
 
         return obj;
     }
 
+    private static Identifier mc(String path) {
+        return Identifier.withDefaultNamespace(path);
+    }
+
+    private static Identifier ec(String path) {
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, path);
+    }
+
     static {
-        register("enchantment_core:configurable_constant", bindCodecs(
+        register(ec(ConfigurableConstantValue.KEY), bindCodecs(
                 ConfigurableConstantValue.CODEC,
                 LevelBasedValue.Constant.TYPED_CODEC,
-                "minecraft:constant",
+                mc("constant").toString(),
                 source -> new LevelBasedValue.Constant(source.defaultValue())
         ));
 
-        register("enchantment_core:configurable_linear", bindCodecs(
+        register(ec(ConfigurableLinearValue.KEY), bindCodecs(
                 ConfigurableLinearValue.CODEC,
                 LevelBasedValue.Linear.CODEC,
-                "minecraft:linear",
+                mc("linear").toString(),
                 source -> new LevelBasedValue.Linear(source.baseDefault(), source.perLevelDefault())
         ));
 
-        register("enchantment_core:configurable_levels_squared", bindCodecs(
+        register(ec(ConfigurableLevelsSquaredValue.KEY), bindCodecs(
                 ConfigurableLevelsSquaredValue.CODEC,
                 LevelBasedValue.LevelsSquared.CODEC,
-                "minecraft:levels_squared",
+                mc("levels_squared").toString(),
                 source -> new LevelBasedValue.LevelsSquared(source.defaultValue())
         ));
 
-        register("enchantment_core:configurable_diminishing_returns", bindCodecs(
+        register(ec(ConfigurableDiminishingReturnsValue.KEY), bindCodecs(
                 ConfigurableDiminishingReturnsValue.CODEC,
                 DiminishingReturnsValue.CODEC,
-                "enchantment_core:diminishing_returns",
+                ec(DiminishingReturnsValue.KEY).toString(),
                 source -> new DiminishingReturnsValue(source.baseDefault(), source.decrementDefault(), source.minimumDefault())
         ));
 
-        register("enchantment_core:configurable_polynomial", bindCodecs(
+        register(ec(ConfigurablePolynomialValue.KEY), bindCodecs(
                 ConfigurablePolynomialValue.CODEC,
                 PolynomialValue.CODEC,
-                "enchantment_core:polynomial",
+                ec(PolynomialValue.KEY).toString(),
                 source -> new PolynomialValue(source.scaleDefault(), source.powerDefault(), source.offsetDefault(), source.levelOffsetDefault())
         ));
 
-        register("enchantment_core:configurable_clamped", obj -> {
+        register(ec(ConfigurableClampedValue.KEY), obj -> {
             JsonObject out = new JsonObject();
-            out.addProperty("type", "minecraft:clamped");
+            out.addProperty("type", mc("clamped").toString());
             if (obj.has("value")) out.add("value", exportLevelBasedValue(obj.get("value")));
             out.addProperty("min", obj.has("min_default") ? obj.get("min_default").getAsFloat() : 0.0f);
             out.addProperty("max", obj.has("max_default") ? obj.get("max_default").getAsFloat() : 0.0f);
             return out;
         });
 
-        register("enchantment_core:negate", obj -> {
+        ValueExporter negateExporter = obj -> {
             JsonObject out = obj.deepCopy();
             if (out.has("value")) out.add("value", exportLevelBasedValue(out.get("value")));
             return out;
-        });
+        };
+        register(ec(NegateValue.KEY), negateExporter);
+        register(ec("negate"), negateExporter);
 
-        register("enchantment_core:probabilistic", obj -> {
+        register(ec(ProbabilisticValue.KEY), obj -> {
             JsonObject out = obj.deepCopy();
             if (out.has("chance")) out.add("chance", exportLevelBasedValue(out.get("chance")));
             return out;
         });
 
-        register("enchantment_core:pointer", obj -> {
+        register(ec(PointerValue.KEY), obj -> {
             JsonObject out = obj.deepCopy();
             if (out.has("value")) out.add("value", exportLevelBasedValue(out.get("value")));
             return out;
