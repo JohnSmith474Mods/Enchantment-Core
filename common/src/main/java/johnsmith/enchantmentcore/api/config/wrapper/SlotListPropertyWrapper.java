@@ -2,7 +2,7 @@ package johnsmith.enchantmentcore.api.config.wrapper;
 
 import java.util.List;
 
-import johnsmith.configoverhauled.api.Property;
+import johnsmith.configoverhauled.api.core.property.Property;
 import johnsmith.configoverhauled.api.data.ConfigDescription;
 
 import net.minecraft.world.entity.EquipmentSlotGroup;

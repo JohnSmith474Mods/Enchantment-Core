@@ -5,7 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import johnsmith.enchantmentcore.api.enchantment.spellfield.entity.SpellFieldAnchorEntity;
 import johnsmith.enchantmentcore.client.render.SpellFieldAnchorRenderer.SpellFieldAnchorRenderState;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 
 /**
  * Functional contract for executing custom client-side 3D model rendering logic for
@@ -17,12 +18,12 @@ import net.minecraft.client.renderer.MultiBufferSource;
 @FunctionalInterface
 public interface AnchorModelRenderer {
     /**
-     * Renders a custom model representation for the specified anchor render state.
+     * Submits custom 3D model geometry for the specified anchor render state.
      *
-     * @param state        The extracted render state data for the anchor entity.
-     * @param poseStack    The active transformation matrix stack.
-     * @param bufferSource The multi-buffer source providing vertex consumers.
-     * @param packedLight  The combined block and sky light values at the entity's position.
+     * @param state             The extracted render state data for the anchor entity.
+     * @param poseStack         The active transformation matrix stack.
+     * @param nodeCollector     The {@link SubmitNodeCollector} receiving custom geometry or model submissions.
+     * @param cameraRenderState The active camera render state (may be {@code null} inside off-world GUI previews).
      */
-    void render(SpellFieldAnchorRenderState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight);
+    void submit(SpellFieldAnchorRenderState state, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState);
 }

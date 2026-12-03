@@ -117,18 +117,6 @@ public class TransientBlockTracker extends SavedData {
     }
 
     /**
-     * Checks whether the specified block coordinate is currently undergoing a temporary modification
-     * managed by this tracker.
-     *
-     * @param pos The block coordinate to query.
-     * @return {@code true} if the position is actively tracked and awaiting restoration, {@code false} otherwise.
-     */
-    public boolean isTracked(BlockPos pos) {
-        Map<BlockPos, TransientBlock> bucket = this.chunkBuckets.get(ChunkPos.pack(pos));
-        return bucket != null && bucket.containsKey(pos);
-    }
-
-    /**
      * Retrieves the original pre-modification {@link BlockState} recorded for the specified coordinate.
      * <p>
      * Used by temporary block effects during repeated spell field ticks or post-chunk-reload ticks to prevent

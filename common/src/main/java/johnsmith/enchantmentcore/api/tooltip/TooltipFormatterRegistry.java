@@ -3,6 +3,7 @@ package johnsmith.enchantmentcore.api.tooltip;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -17,20 +18,35 @@ import net.minecraft.world.item.enchantment.Enchantment;
  * priority order and falls back to {@link Enchantment#getFullname(Holder, int)} if no formatter handles the entry.
  */
 public class TooltipFormatterRegistry {
-    /** Internal list of registered tooltip formatters. */
+    private static final Object LOCK = new Object();
+
+    /** Internal list of registered tooltip formatters guarded by {@link #LOCK}. */
     private static final List<EnchantmentTooltipFormatter> FORMATTERS = new ArrayList<>();
 
-    /** Flag indicating whether {@link #FORMATTERS} requires priority sorting before the next lookup. */
-    private static boolean isDirty = false;
+    /** Immutable priority-sorted snapshot published atomically for lock-free tooltip rendering. */
+    private static volatile List<EnchantmentTooltipFormatter> sortedSnapshot = List.of();
 
     /**
-     * Registers an {@link EnchantmentTooltipFormatter} and marks the priority order as dirty.
+     * Registers an {@link EnchantmentTooltipFormatter} and refreshes the priority-sorted snapshot.
      *
      * @param formatter The formatter instance to register.
      */
     public static void registerFormatter(EnchantmentTooltipFormatter formatter) {
-        FORMATTERS.add(formatter);
-        isDirty = true;
+        Objects.requireNonNull(formatter, "formatter");
+        synchronized (LOCK) {
+            FORMATTERS.add(formatter);
+            rebuildSnapshotLocked();
+        }
+    }
+
+    /**
+     * Returns an unmodifiable snapshot of all registered {@link EnchantmentTooltipFormatter}s
+     * ordered by descending {@link EnchantmentTooltipFormatter#getPriority()}.
+     *
+     * @return Priority-sorted unmodifiable list of registered formatters.
+     */
+    public static List<EnchantmentTooltipFormatter> getFormatters() {
+        return getSortedSnapshot();
     }
 
     /**
@@ -43,12 +59,9 @@ public class TooltipFormatterRegistry {
      * @return A list of formatted {@link Component} lines, or a singleton list containing {@link Enchantment#getFullname(Holder, int)} if unhandled.
      */
     public static List<Component> getFormatted(Holder<Enchantment> enchantment, int level, ItemStack itemStack) {
-        if (isDirty) {
-            FORMATTERS.sort(Comparator.comparingInt(EnchantmentTooltipFormatter::getPriority).reversed());
-            isDirty = false;
-        }
+        List<EnchantmentTooltipFormatter> snapshot = getSortedSnapshot();
 
-        for (EnchantmentTooltipFormatter formatter : FORMATTERS) {
+        for (EnchantmentTooltipFormatter formatter : snapshot) {
             if (!formatter.isEnabled()) {
                 continue;
             }
@@ -59,5 +72,30 @@ public class TooltipFormatterRegistry {
         }
 
         return List.of(Enchantment.getFullname(enchantment, level));
+    }
+
+    private static List<EnchantmentTooltipFormatter> getSortedSnapshot() {
+        List<EnchantmentTooltipFormatter> snapshot = sortedSnapshot;
+        if (!isSortedDescending(snapshot)) {
+            synchronized (LOCK) {
+                rebuildSnapshotLocked();
+                snapshot = sortedSnapshot;
+            }
+        }
+        return snapshot;
+    }
+
+    private static boolean isSortedDescending(List<EnchantmentTooltipFormatter> list) {
+        for (int i = 1; i < list.size(); i++) {
+            if (list.get(i - 1).getPriority() < list.get(i).getPriority()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void rebuildSnapshotLocked() {
+        FORMATTERS.sort(Comparator.comparingInt(EnchantmentTooltipFormatter::getPriority).reversed());
+        sortedSnapshot = List.copyOf(FORMATTERS);
     }
 }

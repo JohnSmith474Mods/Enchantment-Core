@@ -40,6 +40,7 @@
     "world.level.ExplosionDamageCalculatorMixin"
   ],
   "client": [
+    "client.command.ClientPacketListenerMixin",
     "client.debug.EntityRenderDispatcherMixin",
     "client.item.UseDurationMixin",
     "client.render.DebugRendererMixin",

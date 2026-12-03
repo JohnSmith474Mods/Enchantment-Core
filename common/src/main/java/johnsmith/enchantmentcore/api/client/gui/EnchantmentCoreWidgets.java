@@ -3,29 +3,25 @@ package johnsmith.enchantmentcore.api.client.gui;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.function.Function;
 
-import johnsmith.configoverhauled.api.ConfigManager;
-import johnsmith.configoverhauled.api.Property;
+import johnsmith.configoverhauled.api.core.property.Property;
 import johnsmith.configoverhauled.api.client.gui.factory.WidgetFactory;
 import johnsmith.configoverhauled.api.client.gui.registry.WidgetRegistry;
 import johnsmith.configoverhauled.api.client.gui.screen.ConfigScreen;
-import johnsmith.configoverhauled.api.client.gui.screen.ConfigScreenFactory;
 
 import johnsmith.enchantmentcore.client.gui.entry.EnchantableListEntry;
 import johnsmith.enchantmentcore.client.gui.entry.SlotListEntry;
 import johnsmith.enchantmentcore.config.property.EnchantableItemListProperty;
 import johnsmith.enchantmentcore.config.property.SlotListProperty;
 
-import net.minecraft.client.gui.screens.Screen;
-
 /**
  * Public client GUI API providing Enchantment Core's custom {@link Property}-to-{@link WidgetFactory}
  * mappings for integration with Config Overhauled configuration screens.
  * <p>
- * Dependent mods that utilize Enchantment Core's dynamic enchantment properties (such as
- * {@link EnchantableItemListProperty} and {@link SlotListProperty}) can use this utility to register
- * the corresponding interactive selection widgets onto their own {@link ConfigScreen} or {@link WidgetRegistry}.
+ * Enchantment Core automatically registers these mappings onto Config Overhauled's global
+ * {@link WidgetRegistry} during client initialization, so dependent mods using Enchantment Core's
+ * dynamic enchantment properties automatically inherit these selection widgets without custom
+ * screen factories.
  */
 public final class EnchantmentCoreWidgets {
     /** Unmodifiable map holding the registered property class to widget factory bindings. */
@@ -79,6 +75,17 @@ public final class EnchantmentCoreWidgets {
     }
 
     /**
+     * Registers all of Enchantment Core's custom property-to-widget mappings into Config Overhauled's
+     * global {@link WidgetRegistry}, making them automatically available across all mod config screens.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void registerGlobal() {
+        WIDGET_FACTORIES.forEach((propClass, factory) ->
+                WidgetRegistry.registerGlobal((Class) propClass, (WidgetFactory) factory)
+        );
+    }
+
+    /**
      * Registers all of Enchantment Core's custom property-to-widget mappings directly into the provided {@link ConfigScreen}.
      *
      * @param screen The target configuration screen instance to populate.
@@ -106,16 +113,5 @@ public final class EnchantmentCoreWidgets {
                 registry.register((Class) propClass, (WidgetFactory) factory)
         );
         return registry;
-    }
-
-    /**
-     * Creates a screen factory function suitable for {@link ConfigManager#setScreenFactory(Function)} that constructs
-     * a default {@link ConfigScreen} pre-populated with Enchantment Core's custom widget mappings.
-     *
-     * @param manager The target mod's {@link ConfigManager}.
-     * @return A screen factory function accepting a parent {@link Screen} and returning a configured {@link ConfigScreen}.
-     */
-    public static Function<Object, Object> createScreenFactory(ConfigManager manager) {
-        return parent -> register(ConfigScreenFactory.createDefault((Screen) parent, manager));
     }
 }

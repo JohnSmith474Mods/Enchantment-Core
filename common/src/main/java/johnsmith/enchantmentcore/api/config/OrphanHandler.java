@@ -1,6 +1,6 @@
 package johnsmith.enchantmentcore.api.config;
 
-import johnsmith.configoverhauled.api.ConfigManager;
+import johnsmith.configoverhauled.api.core.ConfigManager;
 import johnsmith.configoverhauled.api.data.ConfigDescription;
 
 /**

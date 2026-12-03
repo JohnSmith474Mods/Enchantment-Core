@@ -1,56 +1,43 @@
 package johnsmith.enchantmentcore.client.gui.entry;
 
-import johnsmith.configoverhauled.api.Property;
+import java.util.ArrayList;
+import java.util.List;
+
+import johnsmith.configoverhauled.api.core.property.Property;
+import johnsmith.configoverhauled.api.client.gui.entry.AbstractListButtonEntry;
 import johnsmith.configoverhauled.api.client.gui.screen.ConfigScreen;
-import johnsmith.configoverhauled.impl.client.gui.entry.OptionEntry;
 import johnsmith.enchantmentcore.client.gui.screen.SlotListSelectionScreen;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class SlotListEntry extends OptionEntry<List<EquipmentSlotGroup>, Button> {
+public class SlotListEntry extends AbstractListButtonEntry<EquipmentSlotGroup> {
     public SlotListEntry(Property<List<EquipmentSlotGroup>> property, ConfigScreen parentScreen, Minecraft minecraft, Runnable onValueChanged) {
         super(property, parentScreen, minecraft, onValueChanged);
-        this.updateWidgetValue();
     }
 
     @Override
-    protected Button createWidget() {
-        return Button.builder(Component.empty(), button -> this.openSelectionScreen())
-                .bounds(0, 0, 75, 20)
-                .build();
-    }
-
-    private void openSelectionScreen() {
-        List<EquipmentSlotGroup> initialSelection = new ArrayList<>(this.property.get());
-
+    protected void openSelectionScreen(List<EquipmentSlotGroup> currentValue) {
         this.minecraft.setScreen(new SlotListSelectionScreen(
                 (Screen) this.parentScreen,
-                Component.translatable(this.property.translationKey()),
-                initialSelection,
-                selected -> {
-                    // OptionEntry natively handles network sync, saving to disk, and the reset button
-                    this.setValue(new ArrayList<>(selected));
-                    this.updateWidgetValue();
-                }
+                this.labelComponent,
+                this.descriptionComponent,
+                new ArrayList<>(currentValue),
+                selected -> this.applySelection(new ArrayList<>(selected))
         ));
     }
 
     @Override
-    protected void updateWidgetValue() {
-        if (this.widget != null) {
-            this.widget.setMessage(Component.literal(this.property.get().size() + " Slots"));
-        }
+    protected Component formatButtonLabel(List<EquipmentSlotGroup> value) {
+        int size = value != null ? value.size() : 0;
+        return Component.literal(size + (size == 1 ? " Slot" : " Slots"));
     }
 
     @Override
-    protected Component getDefaultValueTooltip() {
-        return Component.literal("Default: " + this.property.defaultValue().size() + " Slots");
+    protected String formatTooltipValue(List<EquipmentSlotGroup> value) {
+        int size = value != null ? value.size() : 0;
+        return size + (size == 1 ? " Slot" : " Slots");
     }
 }

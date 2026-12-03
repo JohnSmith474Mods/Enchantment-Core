@@ -1,12 +1,15 @@
 package johnsmith.enchantmentcore.api.tooltip;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Stack;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import johnsmith.enchantmentcore.api.tooltip.formatting.StyleModifier;
 import johnsmith.enchantmentcore.api.tooltip.formatting.ValueModifier;
@@ -17,7 +20,12 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
+import net.minecraft.world.level.ItemLike;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Parses and formats dynamic enchantment descriptions using registered {@link ValueModifier}s and {@link StyleModifier}s.
@@ -30,61 +38,323 @@ import net.minecraft.world.item.enchantment.LevelBasedValue;
  * </ol>
  */
 public class DynamicDescriptionFormatter {
-    /** Registry of global mathematical value modifiers keyed by tag name. */
-    private static final Map<String, ValueModifier> VALUE_MODIFIERS = new HashMap<>();
+    /**
+     * Descriptive metadata for a registered value or style modifier, used by authoring tools
+     * such as the in-game Enchantment Description Builder for autocomplete, icons, and inline help.
+     *
+     * @param name             Tag identifier (e.g., {@code "percent"}, {@code "rgb"}).
+     * @param syntaxHint       Human-readable syntax template (e.g., {@code "<div:divisor:value>"}).
+     * @param description      Short explanation of what the modifier does.
+     * @param requiresArgument Whether the modifier expects a parameter (e.g., {@code div:20} or {@code rgb=#FFFFFF}).
+     * @param insertSnippet    Snippet inserted by autocomplete (e.g., {@code "<percent:>"}).
+     * @param cursorBackOffset Number of characters to move the caret left after inserting {@code insertSnippet}.
+     * @param icon             Optional {@link ItemLike} icon displayed in authoring UIs (may be an {@link Item},
+     *                         block, deferred holder, or lazy {@code () -> Items.FOO} lambda). When {@code null},
+     *                         authoring UIs fall back to the library's default icon for that modifier category.
+     */
+    public record ModifierMetadata(
+            String name,
+            String syntaxHint,
+            String description,
+            boolean requiresArgument,
+            String insertSnippet,
+            int cursorBackOffset,
+            @Nullable ItemLike icon
+    ) {
+        /**
+         * Backwards-compatible constructor omitting the icon (resolves to the library default in UIs).
+         */
+        public ModifierMetadata(
+                String name,
+                String syntaxHint,
+                String description,
+                boolean requiresArgument,
+                String insertSnippet,
+                int cursorBackOffset
+        ) {
+            this(name, syntaxHint, description, requiresArgument, insertSnippet, cursorBackOffset, null);
+        }
 
-    /** Registry of global rich text style modifiers keyed by tag name. */
-    private static final Map<String, StyleModifier> GLOBAL_STYLE_MODIFIERS = new HashMap<>();
+        /**
+         * Resolves the configured icon {@link Item}, or {@code null} if omitted so authoring tools
+         * fall back to the library default icon.
+         */
+        public @Nullable Item resolveIcon() {
+            return this.icon != null ? this.icon.asItem() : null;
+        }
+
+        /**
+         * Returns a copy of this metadata with the given {@link ItemLike} icon (or {@code null} for default).
+         */
+        public ModifierMetadata withIcon(@Nullable ItemLike icon) {
+            return new ModifierMetadata(
+                    this.name,
+                    this.syntaxHint,
+                    this.description,
+                    this.requiresArgument,
+                    this.insertSnippet,
+                    this.cursorBackOffset,
+                    icon
+            );
+        }
+
+        /**
+         * Starts a fluent {@link Builder} initialized with value-modifier defaults.
+         */
+        public static Builder value(String name) {
+            return new Builder(name, false);
+        }
+
+        /**
+         * Starts a fluent {@link Builder} initialized with style-modifier defaults.
+         */
+        public static Builder style(String name) {
+            return new Builder(name, true);
+        }
+
+        /**
+         * Creates default metadata for a value modifier without explicit documentation or icon.
+         */
+        public static ModifierMetadata defaultValue(String name) {
+            return new ModifierMetadata(name, "<" + name + ":value>", "Custom value modifier", false, "<" + name + ":>", 1, null);
+        }
+
+        /**
+         * Creates default metadata for a style modifier without explicit documentation or icon.
+         */
+        public static ModifierMetadata defaultStyle(String name) {
+            return new ModifierMetadata(name, "<" + name + ":text>", "Custom style modifier", false, "<" + name + ":>", 1, null);
+        }
+
+        /**
+         * Fluent builder for {@link ModifierMetadata}.
+         */
+        public static final class Builder {
+            private final String name;
+            private String syntaxHint;
+            private String description;
+            private boolean requiresArgument = false;
+            private String insertSnippet;
+            private int cursorBackOffset = 1;
+            private @Nullable ItemLike icon = null;
+
+            private Builder(String name, boolean style) {
+                this.name = name;
+                this.syntaxHint = "<" + name + (style ? ":text>" : ":value>");
+                this.description = style ? "Custom style modifier" : "Custom value modifier";
+                this.insertSnippet = "<" + name + ":>";
+            }
+
+            public Builder syntax(String syntaxHint) {
+                if (syntaxHint != null) this.syntaxHint = syntaxHint;
+                return this;
+            }
+
+            public Builder description(String description) {
+                if (description != null) this.description = description;
+                return this;
+            }
+
+            public Builder requiresArgument(boolean requiresArgument) {
+                this.requiresArgument = requiresArgument;
+                return this;
+            }
+
+            public Builder snippet(String insertSnippet, int cursorBackOffset) {
+                if (insertSnippet != null) this.insertSnippet = insertSnippet;
+                this.cursorBackOffset = cursorBackOffset;
+                return this;
+            }
+
+            public Builder icon(@Nullable ItemLike icon) {
+                this.icon = icon;
+                return this;
+            }
+
+            public ModifierMetadata build() {
+                return new ModifierMetadata(
+                        this.name,
+                        this.syntaxHint,
+                        this.description,
+                        this.requiresArgument,
+                        this.insertSnippet,
+                        this.cursorBackOffset,
+                        this.icon
+                );
+            }
+        }
+    }
+
+    private static final Object REGISTRY_LOCK = new Object();
+
+    /** Registry of global mathematical value modifiers keyed by tag name (guarded by {@link #REGISTRY_LOCK}). */
+    private static final Map<String, ValueModifier> VALUE_MODIFIERS = new LinkedHashMap<>();
+
+    /** Registry of global rich text style modifiers keyed by tag name (guarded by {@link #REGISTRY_LOCK}). */
+    private static final Map<String, StyleModifier> GLOBAL_STYLE_MODIFIERS = new LinkedHashMap<>();
+
+    /** Metadata for registered global value modifiers keyed by tag name (guarded by {@link #REGISTRY_LOCK}). */
+    private static final Map<String, ModifierMetadata> VALUE_MODIFIER_METADATA = new LinkedHashMap<>();
+
+    /** Metadata for registered global style modifiers keyed by tag name (guarded by {@link #REGISTRY_LOCK}). */
+    private static final Map<String, ModifierMetadata> GLOBAL_STYLE_MODIFIER_METADATA = new LinkedHashMap<>();
+
+    /** Order-preserving unmodifiable snapshots published atomically for lock-free reads. */
+    private static volatile Map<String, ValueModifier> valueModifiersView = Collections.emptyMap();
+    private static volatile Map<String, StyleModifier> globalStyleModifiersView = Collections.emptyMap();
+    private static volatile Map<String, ModifierMetadata> valueModifierMetadataView = Collections.emptyMap();
+    private static volatile Map<String, ModifierMetadata> globalStyleModifierMetadataView = Collections.emptyMap();
 
     /** Lazily compiled regex pattern matching innermost value modifier tags. */
-    private static Pattern valueModifierPattern = null;
+    private static volatile Pattern valueModifierPattern = null;
 
     static {
-        registerValueModifier("int", (arg, val) -> String.valueOf(Math.round(val)));
-        registerValueModifier("percent", (arg, val) -> Math.round(val * 100) + "%");
-        registerValueModifier("roman", (arg, val) -> RomanNumeralConverter.toRoman(Math.round(val)));
-        registerValueModifier("div", (arg, val) -> formatNumber(val / Float.parseFloat(arg)));
-        registerValueModifier("add", (arg, val) -> formatNumber(val + Float.parseFloat(arg)));
-        registerValueModifier("ceil", (arg, val) -> {
-            int dec = arg != null ? Integer.parseInt(arg) : 0;
-            double fac = Math.pow(10, dec);
-            return formatNumber((float) (Math.ceil(val * fac) / fac));
-        });
-        registerValueModifier("floor", (arg, val) -> {
-            int dec = arg != null ? Integer.parseInt(arg) : 0;
-            double fac = Math.pow(10, dec);
-            return formatNumber((float) (Math.floor(val * fac) / fac));
-        });
-        registerValueModifier("fixed", (arg, val) -> {
-            int dec = arg != null ? Integer.parseInt(arg) : 0;
-            return String.format(java.util.Locale.US, "%." + dec + "f", val);
-        });
+        // Lazy ItemLike lambdas prevent eager Items class-loading during early mod bootstrap.
+        registerValueModifier(
+                ModifierMetadata.value("int")
+                        .syntax("<int:value>")
+                        .description("Rounds numeric value to the nearest integer")
+                        .snippet("<int:>", 1)
+                        .icon(() -> Items.IRON_NUGGET)
+                        .build(),
+                (arg, val) -> String.valueOf(Math.round(val))
+        );
+        registerValueModifier(
+                ModifierMetadata.value("percent")
+                        .syntax("<percent:value>")
+                        .description("Multiplies numeric value by 100 and appends %")
+                        .snippet("<percent:>", 1)
+                        .icon(() -> Items.GOLD_NUGGET)
+                        .build(),
+                (arg, val) -> Math.round(val * 100) + "%"
+        );
+        registerValueModifier(
+                ModifierMetadata.value("roman")
+                        .syntax("<roman:value>")
+                        .description("Formats rounded integer as a Roman numeral")
+                        .snippet("<roman:>", 1)
+                        .icon(() -> Items.NAME_TAG)
+                        .build(),
+                (arg, val) -> RomanNumeralConverter.toRoman(Math.round(val))
+        );
+        registerValueModifier(
+                ModifierMetadata.value("div")
+                        .syntax("<div:divisor:value>")
+                        .description("Divides numeric value by divisor (e.g., ticks to seconds with 20)")
+                        .requiresArgument(true)
+                        .snippet("<div:20:>", 1)
+                        .icon(() -> Items.CLOCK)
+                        .build(),
+                (arg, val) -> formatNumber(val / Float.parseFloat(arg))
+        );
+        registerValueModifier(
+                ModifierMetadata.value("add")
+                        .syntax("<add:offset:value>")
+                        .description("Adds offset to numeric value")
+                        .requiresArgument(true)
+                        .snippet("<add:1:>", 1)
+                        .icon(() -> Items.REDSTONE)
+                        .build(),
+                (arg, val) -> formatNumber(val + Float.parseFloat(arg))
+        );
+        registerValueModifier(
+                ModifierMetadata.value("ceil")
+                        .syntax("<ceil[:decimals]:value>")
+                        .description("Rounds numeric value up to the given decimal places")
+                        .snippet("<ceil:>", 1)
+                        .icon(() -> Items.PISTON)
+                        .build(),
+                (arg, val) -> {
+                    int dec = arg != null ? Integer.parseInt(arg) : 0;
+                    double fac = Math.pow(10, dec);
+                    return formatNumber((float) (Math.ceil(val * fac) / fac));
+                }
+        );
+        registerValueModifier(
+                ModifierMetadata.value("floor")
+                        .syntax("<floor[:decimals]:value>")
+                        .description("Rounds numeric value down to the given decimal places")
+                        .snippet("<floor:>", 1)
+                        .icon(() -> Items.STICKY_PISTON)
+                        .build(),
+                (arg, val) -> {
+                    int dec = arg != null ? Integer.parseInt(arg) : 0;
+                    double fac = Math.pow(10, dec);
+                    return formatNumber((float) (Math.floor(val * fac) / fac));
+                }
+        );
+        registerValueModifier(
+                ModifierMetadata.value("fixed")
+                        .syntax("<fixed:decimals:value>")
+                        .description("Formats numeric value with a fixed number of decimal places")
+                        .snippet("<fixed:1:>", 1)
+                        .icon(() -> Items.SPYGLASS)
+                        .build(),
+                (arg, val) -> {
+                    int dec = arg != null ? Integer.parseInt(arg) : 0;
+                    return String.format(java.util.Locale.US, "%." + dec + "f", val);
+                }
+        );
 
-        registerStyleModifier("obf", (style, arg) -> style.withObfuscated(true));
-        registerStyleModifier("sga", (style, arg) -> style.withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("alt"))));
-        registerStyleModifier("rgb", (style, arg) -> {
-            if (arg == null) return style;
-            if (arg.startsWith("#")) {
-                try { return style.withColor((int) Long.parseLong(arg.substring(1), 16)); } catch (Exception ignored) {}
-            } else {
-                try {
-                    String[] rgb = arg.split(",");
-                    if (rgb.length == 3) {
-                        int r = Integer.parseInt(rgb[0].trim());
-                        int g = Integer.parseInt(rgb[1].trim());
-                        int b = Integer.parseInt(rgb[2].trim());
-                        return style.withColor((r << 16) | (g << 8) | b);
+        registerStyleModifier(
+                ModifierMetadata.style("obf")
+                        .syntax("<obf:text>")
+                        .description("Applies obfuscated (scrambled) text styling")
+                        .snippet("<obf:>", 1)
+                        .icon(() -> Items.ENDER_EYE)
+                        .build(),
+                (style, arg) -> style.withObfuscated(true)
+        );
+        registerStyleModifier(
+                ModifierMetadata.style("sga")
+                        .syntax("<sga:text>")
+                        .description("Renders enclosed text using the Standard Galactic Alphabet font")
+                        .snippet("<sga:>", 1)
+                        .icon(() -> Items.ENCHANTING_TABLE)
+                        .build(),
+                (style, arg) -> style.withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("alt")))
+        );
+        registerStyleModifier(
+                ModifierMetadata.style("rgb")
+                        .syntax("<rgb=#RRGGBB:text>")
+                        .description("Applies hex (#RRGGBB) or r,g,b color to enclosed text")
+                        .requiresArgument(true)
+                        .snippet("<rgb=#FFFFFF:>", 1)
+                        .icon(() -> Items.PAINTING)
+                        .build(),
+                (style, arg) -> {
+                    if (arg == null) return style;
+                    if (arg.startsWith("#")) {
+                        try { return style.withColor((int) Long.parseLong(arg.substring(1), 16)); } catch (Exception ignored) {}
+                    } else {
+                        try {
+                            String[] rgb = arg.split(",");
+                            if (rgb.length == 3) {
+                                int r = Integer.parseInt(rgb[0].trim());
+                                int g = Integer.parseInt(rgb[1].trim());
+                                int b = Integer.parseInt(rgb[2].trim());
+                                return style.withColor((r << 16) | (g << 8) | b);
+                            }
+                        } catch (Exception ignored) {}
                     }
-                } catch (Exception ignored) {}
-            }
-            return style;
-        });
-        registerStyleModifier("argb", (style, arg) -> {
-            if (arg != null && arg.startsWith("#")) {
-                try { return style.withColor((int) Long.parseLong(arg.substring(1), 16)); } catch (Exception ignored) {}
-            }
-            return style;
-        });
+                    return style;
+                }
+        );
+        registerStyleModifier(
+                ModifierMetadata.style("argb")
+                        .syntax("<argb=#AARRGGBB:text>")
+                        .description("Applies ARGB hex (#AARRGGBB) color to enclosed text")
+                        .requiresArgument(true)
+                        .snippet("<argb=#FFFFFFFF:>", 1)
+                        .icon(() -> Items.AMETHYST_SHARD)
+                        .build(),
+                (style, arg) -> {
+                    if (arg != null && arg.startsWith("#")) {
+                        try { return style.withColor((int) Long.parseLong(arg.substring(1), 16)); } catch (Exception ignored) {}
+                    }
+                    return style;
+                }
+        );
     }
 
     /**
@@ -95,8 +365,36 @@ public class DynamicDescriptionFormatter {
      * @param modifier The {@link ValueModifier} implementation.
      */
     public static void registerValueModifier(String name, ValueModifier modifier) {
-        VALUE_MODIFIERS.put(name, modifier);
-        valueModifierPattern = null;
+        registerValueModifier(name, modifier, ModifierMetadata.defaultValue(name));
+    }
+
+    /**
+     * Registers a global {@link ValueModifier} using the tag name declared in {@code metadata}.
+     *
+     * @param metadata Descriptive metadata (including tag name, syntax hint, and optional icon).
+     * @param modifier The {@link ValueModifier} implementation.
+     */
+    public static void registerValueModifier(ModifierMetadata metadata, ValueModifier modifier) {
+        registerValueModifier(metadata.name(), modifier, metadata);
+    }
+
+    /**
+     * Registers a global {@link ValueModifier} with explicit authoring {@link ModifierMetadata}.
+     *
+     * @param name     The command identifier used in description tags.
+     * @param modifier The {@link ValueModifier} implementation.
+     * @param metadata Descriptive metadata for authoring tools and autocomplete.
+     */
+    public static void registerValueModifier(String name, ValueModifier modifier, ModifierMetadata metadata) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(modifier, "modifier");
+        synchronized (REGISTRY_LOCK) {
+            VALUE_MODIFIERS.put(name, modifier);
+            VALUE_MODIFIER_METADATA.put(name, metadata != null ? metadata : ModifierMetadata.defaultValue(name));
+            valueModifiersView = Collections.unmodifiableMap(new LinkedHashMap<>(VALUE_MODIFIERS));
+            valueModifierMetadataView = Collections.unmodifiableMap(new LinkedHashMap<>(VALUE_MODIFIER_METADATA));
+            valueModifierPattern = null;
+        }
     }
 
     /**
@@ -106,19 +404,84 @@ public class DynamicDescriptionFormatter {
      * @param modifier The {@link StyleModifier} implementation.
      */
     public static void registerStyleModifier(String name, StyleModifier modifier) {
-        GLOBAL_STYLE_MODIFIERS.put(name, modifier);
+        registerStyleModifier(name, modifier, ModifierMetadata.defaultStyle(name));
+    }
+
+    /**
+     * Registers a global {@link StyleModifier} using the tag name declared in {@code metadata}.
+     *
+     * @param metadata Descriptive metadata (including tag name, syntax hint, and optional icon).
+     * @param modifier The {@link StyleModifier} implementation.
+     */
+    public static void registerStyleModifier(ModifierMetadata metadata, StyleModifier modifier) {
+        registerStyleModifier(metadata.name(), modifier, metadata);
+    }
+
+    /**
+     * Registers a global {@link StyleModifier} with explicit authoring {@link ModifierMetadata}.
+     *
+     * @param name     The style command identifier used in description tags.
+     * @param modifier The {@link StyleModifier} implementation.
+     * @param metadata Descriptive metadata for authoring tools and autocomplete.
+     */
+    public static void registerStyleModifier(String name, StyleModifier modifier, ModifierMetadata metadata) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(modifier, "modifier");
+        synchronized (REGISTRY_LOCK) {
+            GLOBAL_STYLE_MODIFIERS.put(name, modifier);
+            GLOBAL_STYLE_MODIFIER_METADATA.put(name, metadata != null ? metadata : ModifierMetadata.defaultStyle(name));
+            globalStyleModifiersView = Collections.unmodifiableMap(new LinkedHashMap<>(GLOBAL_STYLE_MODIFIERS));
+            globalStyleModifierMetadataView = Collections.unmodifiableMap(new LinkedHashMap<>(GLOBAL_STYLE_MODIFIER_METADATA));
+        }
+    }
+
+    /**
+     * Returns an unmodifiable snapshot view of all registered global {@link ValueModifier}s.
+     */
+    public static Map<String, ValueModifier> getValueModifiers() {
+        return valueModifiersView;
+    }
+
+    /**
+     * Returns an unmodifiable snapshot view of all registered global {@link StyleModifier}s.
+     */
+    public static Map<String, StyleModifier> getGlobalStyleModifiers() {
+        return globalStyleModifiersView;
+    }
+
+    /**
+     * Returns an unmodifiable snapshot view of metadata for all registered global {@link ValueModifier}s.
+     */
+    public static Map<String, ModifierMetadata> getValueModifierMetadata() {
+        return valueModifierMetadataView;
+    }
+
+    /**
+     * Returns an unmodifiable snapshot view of metadata for all registered global {@link StyleModifier}s.
+     */
+    public static Map<String, ModifierMetadata> getGlobalStyleModifierMetadata() {
+        return globalStyleModifierMetadataView;
     }
 
     private static Pattern getValueModifierPattern() {
-        if (valueModifierPattern == null) {
-            if (VALUE_MODIFIERS.isEmpty()) {
-                valueModifierPattern = Pattern.compile("<(?!):([^><]+)>");
-            } else {
-                String keys = String.join("|", VALUE_MODIFIERS.keySet());
-                valueModifierPattern = Pattern.compile("<(" + keys + ")(?::([^><:]+))?:([^><]+)>");
+        Pattern pattern = valueModifierPattern;
+        if (pattern == null) {
+            synchronized (REGISTRY_LOCK) {
+                pattern = valueModifierPattern;
+                if (pattern == null) {
+                    if (VALUE_MODIFIERS.isEmpty()) {
+                        pattern = Pattern.compile("<(?!):([^><]+)>");
+                    } else {
+                        String keys = VALUE_MODIFIERS.keySet().stream()
+                                .map(Pattern::quote)
+                                .collect(Collectors.joining("|"));
+                        pattern = Pattern.compile("<(" + keys + ")(?::([^><:]+))?:([^><]+)>");
+                    }
+                    valueModifierPattern = pattern;
+                }
             }
         }
-        return valueModifierPattern;
+        return pattern;
     }
 
     /**
@@ -155,7 +518,7 @@ public class DynamicDescriptionFormatter {
             String arg = matcher.group(2);
             String content = matcher.group(3);
             String result = applyCommand(cmd, arg, content);
-            matcher.appendReplacement(sb, result);
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(result));
             changed = true;
         }
         matcher.appendTail(sb);
@@ -167,7 +530,7 @@ public class DynamicDescriptionFormatter {
     }
 
     private static String applyCommand(String cmd, String arg, String content) {
-        ValueModifier modifier = VALUE_MODIFIERS.get(cmd);
+        ValueModifier modifier = valueModifiersView.get(cmd);
         if (modifier == null) return "<" + cmd + (arg != null ? ":" + arg : "") + ":" + content + ">";
 
         if (content.startsWith("[") && content.endsWith("]")) {
@@ -205,6 +568,7 @@ public class DynamicDescriptionFormatter {
         MutableComponent root = Component.empty();
         Stack<Style> styleStack = new Stack<>();
         styleStack.push(baseStyle);
+        Map<String, StyleModifier> globalStyles = globalStyleModifiersView;
 
         int depth = 0;
         Stack<Integer> colorTagDepths = new Stack<>();
@@ -227,7 +591,7 @@ public class DynamicDescriptionFormatter {
                     }
 
                     StyleModifier mod = contextModifiers != null ? contextModifiers.get(cmd) : null;
-                    if (mod == null) mod = GLOBAL_STYLE_MODIFIERS.get(cmd);
+                    if (mod == null) mod = globalStyles.get(cmd);
 
                     if (mod != null) {
                         Style newStyle = mod.apply(styleStack.peek(), arg);

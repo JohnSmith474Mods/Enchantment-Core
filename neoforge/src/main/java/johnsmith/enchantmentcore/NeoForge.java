@@ -6,7 +6,6 @@ import java.util.Optional;
 
 import johnsmith.enchantmentcore.api.config.PackInclusionType;
 import johnsmith.enchantmentcore.command.ExportCommand;
-import johnsmith.enchantmentcore.command.GenerateDescriptionKeysCommand;
 import johnsmith.enchantmentcore.command.ImportCommand;
 import johnsmith.enchantmentcore.command.SpellFieldCommand;
 import johnsmith.enchantmentcore.config.Config;
@@ -24,20 +23,13 @@ import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.registries.NewRegistryEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
-
 
 import org.jetbrains.annotations.NotNull;
 
@@ -47,11 +39,11 @@ import static net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
 public class NeoForge {
 
     public NeoForge(IEventBus eventBus, ModContainer container) {
-        // Resolve Config Path
-        Config.MANAGER.init(FMLPaths.CONFIGDIR.get());
+        // Initialize Config Manager (directory auto-resolved by Config Overhauled 2.0)
+        Config.MANAGER.init();
 
         // Initialize common classes
-        Common.initialize(ModList.get()::isLoaded);
+        Common.initialize(ModList.get()::isLoaded, () -> !FMLEnvironment.isProduction());
 
         // Register Library Components
         NeoForgeEntities.initialize(eventBus);
@@ -65,18 +57,10 @@ public class NeoForge {
 
         // Register Commands
         EVENT_BUS.addListener(this::onRegisterCommands);
-
-        if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            container.registerExtensionPoint(
-                    IConfigScreenFactory.class,
-                    (client, parent) -> Config.MANAGER.createScreen(parent)
-            );
-        }
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
         ImportCommand.register(event.getDispatcher());
-        GenerateDescriptionKeysCommand.register(event.getDispatcher());
         ExportCommand.register(event.getDispatcher());
         SpellFieldCommand.register(event.getDispatcher());
     }
@@ -85,6 +69,7 @@ public class NeoForge {
         if (event.getPackType() == PackType.SERVER_DATA) {
             this.registerBuiltInPack(event, Constants.MOD_ID, "test_enchantments", "Enchantment Core Test Enchantments", PackInclusionType.OPTIONAL);
             this.registerBuiltInPack(event, "minecraft", "default_enchantments", "Configurable Default Enchantments", Config.CONFIGURABLE_DEFAULT_ENCHANTMENTS.get());
+            this.registerBuiltInPack(event, "minecraft", "vanilla_tooltip_data", "Vanilla Enchantment Tooltip Data", PackInclusionType.OPTIONAL);
         }
     }
 

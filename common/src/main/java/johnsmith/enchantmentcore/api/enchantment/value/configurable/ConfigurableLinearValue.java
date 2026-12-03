@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Objects;
 
-import johnsmith.configoverhauled.api.data.ConfigDescription;
 import johnsmith.configoverhauled.api.listener.FloatPropertyListener;
 import johnsmith.enchantmentcore.api.config.ConfigReference;
 
@@ -63,10 +62,10 @@ public final class ConfigurableLinearValue implements LevelBasedValue {
     private final Float perLevelMax;
 
     /** Live property listener for the base value. */
-    private final PropertyWrapper baseListener;
+    private final FloatPropertyListener baseListener;
 
     /** Live property listener for the per-level increment. */
-    private final PropertyWrapper perLevelListener;
+    private final FloatPropertyListener perLevelListener;
 
     /**
      * Constructs a {@link ConfigurableLinearValue} bound to the specified base and per-level configuration references.
@@ -91,8 +90,8 @@ public final class ConfigurableLinearValue implements LevelBasedValue {
         this.perLevelMin = perLevelMin;
         this.perLevelMax = perLevelMax;
 
-        this.baseListener = new PropertyWrapper(baseReference.resolve(), baseDefault, baseMin, baseMax);
-        this.perLevelListener = new PropertyWrapper(perLevelReference.resolve(), perLevelDefault, perLevelMin, perLevelMax);
+        this.baseListener = new FloatPropertyListener(baseReference.resolve(), baseDefault, baseMin, baseMax);
+        this.perLevelListener = new FloatPropertyListener(perLevelReference.resolve(), perLevelDefault, perLevelMin, perLevelMax);
     }
 
     /**
@@ -103,7 +102,7 @@ public final class ConfigurableLinearValue implements LevelBasedValue {
      */
     @Override
     public float calculate(int level) {
-        return this.baseListener.getValue() + this.perLevelListener.getValue() * (float) (level - 1);
+        return this.baseListener.get() + this.perLevelListener.get() * (float) (level - 1);
     }
 
     /**
@@ -179,20 +178,5 @@ public final class ConfigurableLinearValue implements LevelBasedValue {
     @Override
     public int hashCode() {
         return Objects.hash(this.baseReference, this.perLevelReference);
-    }
-
-    /**
-     * Internal wrapper bridging the protected resolution logic of {@link FloatPropertyListener}
-     * with the calculation pipeline.
-     */
-    private static final class PropertyWrapper extends FloatPropertyListener {
-        public PropertyWrapper(ConfigDescription description, Float defaultValue, Float min, Float max) {
-            super(description, defaultValue, min, max);
-        }
-
-        public float getValue() {
-            this.resolveProperty(false);
-            return (Float) this.cachedProperty.get();
-        }
     }
 }

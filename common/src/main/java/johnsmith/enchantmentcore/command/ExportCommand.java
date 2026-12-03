@@ -20,8 +20,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import johnsmith.enchantmentcore.Constants;
-import johnsmith.enchantmentcore.config.Config;
 import johnsmith.enchantmentcore.api.registry.DataTransformerRegistry;
+import johnsmith.enchantmentcore.api.registry.TransformationScope;
+import johnsmith.enchantmentcore.config.Config;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,8 +32,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.enchantment.Enchantment;
 
@@ -53,16 +54,36 @@ public class ExportCommand {
                 .then(Commands.literal("export")
                         .then(Commands.argument("source_namespace", StringArgumentType.word())
                                 .suggests(SOURCE_SUGGESTIONS)
-                                .executes(context -> execute(
-                                        context.getSource(),
-                                        StringArgumentType.getString(context, "source_namespace")
-                                ))
+                                // /enchantment_core export <source_namespace> configurable
+                                .then(Commands.literal(TransformationScope.CONFIGURABLE.getSerializedName())
+                                        .executes(context -> execute(
+                                                context.getSource(),
+                                                StringArgumentType.getString(context, "source_namespace"),
+                                                TransformationScope.CONFIGURABLE
+                                        ))
+                                )
+                                // /enchantment_core export <source_namespace> pointer
+                                .then(Commands.literal(TransformationScope.POINTER.getSerializedName())
+                                        .executes(context -> execute(
+                                                context.getSource(),
+                                                StringArgumentType.getString(context, "source_namespace"),
+                                                TransformationScope.POINTER
+                                        ))
+                                )
+                                // /enchantment_core export <source_namespace> full
+                                .then(Commands.literal(TransformationScope.FULL.getSerializedName())
+                                        .executes(context -> execute(
+                                                context.getSource(),
+                                                StringArgumentType.getString(context, "source_namespace"),
+                                                TransformationScope.FULL
+                                        ))
+                                )
                         )
                 )
         );
     }
 
-    private static int execute(CommandSourceStack source, String sourceNamespace) {
+    private static int execute(CommandSourceStack source, String sourceNamespace, TransformationScope scope) {
         Registry<Enchantment> registry = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Path outputDir = Paths.get("enchantment_core", "export", sourceNamespace, "enchantment");
 
@@ -92,10 +113,10 @@ public class ExportCommand {
             JsonObject root = encoded.getAsJsonObject();
 
             for (DataTransformerRegistry.Transformer transformer : DataTransformerRegistry.getTransformers()) {
-                transformer.applyExport(root);
+                transformer.applyExport(root, scope);
             }
 
-            DataTransformerRegistry.flattenExportedConstants(root);
+            DataTransformerRegistry.flattenExportedConstants(root, scope);
 
             File outputFile = outputDir.resolve(id.getPath() + ".json").toFile();
             try (FileWriter writer = new FileWriter(outputFile)) {
@@ -109,7 +130,7 @@ public class ExportCommand {
         final int finalCount = processedCount;
         String absolutePath = outputDir.toAbsolutePath().toString();
 
-        source.sendSuccess(() -> Component.literal("Exporting complete. Modified " + finalCount + " records at\n")
+        source.sendSuccess(() -> Component.literal("Exporting complete (scope: " + scope.getSerializedName() + "). Modified " + finalCount + " records at\n")
                 .append(Component.literal(absolutePath)
                         .withStyle(style -> style
                                 .withColor(Config.LINK_COLOR.get())
