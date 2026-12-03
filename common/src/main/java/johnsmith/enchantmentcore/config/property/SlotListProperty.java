@@ -1,15 +1,14 @@
 package johnsmith.enchantmentcore.config.property;
 
-import com.mojang.serialization.Codec;
+import java.util.List;
 
-import johnsmith.configoverhauled.api.Group;
-import johnsmith.configoverhauled.api.data.ConfigScope;
-import johnsmith.configoverhauled.impl.core.state.DefaultProperty;
+import johnsmith.configoverhauled.api.core.property.AbstractProperty;
+import johnsmith.configoverhauled.api.core.property.PropertySpec;
 
 import net.minecraft.world.entity.EquipmentSlotGroup;
 
-public class SlotListProperty extends DefaultProperty.List<EquipmentSlotGroup> {
-    public SlotListProperty(java.lang.String name, Group parent, ConfigScope scope, java.lang.String description, java.util.List<EquipmentSlotGroup> defaultValue, Codec<EquipmentSlotGroup> elementCodec, boolean requiresRestart) {
-        super(name, parent, scope, description, defaultValue, elementCodec, requiresRestart);
+public class SlotListProperty extends AbstractProperty<List<EquipmentSlotGroup>> {
+    public SlotListProperty(PropertySpec<List<EquipmentSlotGroup>> spec) {
+        super(spec);
     }
 }

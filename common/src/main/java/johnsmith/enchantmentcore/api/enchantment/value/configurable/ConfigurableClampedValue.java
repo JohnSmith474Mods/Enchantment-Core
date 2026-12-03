@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Objects;
 
-import johnsmith.configoverhauled.api.data.ConfigDescription;
 import johnsmith.configoverhauled.api.listener.FloatPropertyListener;
 import johnsmith.enchantmentcore.api.config.ConfigReference;
 
@@ -52,10 +51,10 @@ public final class ConfigurableClampedValue implements LevelBasedValue {
     private final Float maxDefault;
 
     /** Live property listener for the minimum bound. */
-    private final PropertyWrapper minListener;
+    private final FloatPropertyListener minListener;
 
     /** Live property listener for the maximum bound. */
-    private final PropertyWrapper maxListener;
+    private final FloatPropertyListener maxListener;
 
     /**
      * Constructs a {@link ConfigurableClampedValue} bound to the specified min and max configuration references.
@@ -74,8 +73,8 @@ public final class ConfigurableClampedValue implements LevelBasedValue {
         this.maxReference = maxReference;
         this.maxDefault = maxDefault;
 
-        this.minListener = new PropertyWrapper(minReference.resolve(), minDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
-        this.maxListener = new PropertyWrapper(maxReference.resolve(), maxDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
+        this.minListener = new FloatPropertyListener(minReference.resolve(), minDefault);
+        this.maxListener = new FloatPropertyListener(maxReference.resolve(), maxDefault);
     }
 
     /**
@@ -87,7 +86,7 @@ public final class ConfigurableClampedValue implements LevelBasedValue {
      */
     @Override
     public float calculate(int level) {
-        return Mth.clamp(this.value.calculate(level), this.minListener.getValue(), this.maxListener.getValue());
+        return Mth.clamp(this.value.calculate(level), this.minListener.get(), this.maxListener.get());
     }
 
     /**
@@ -143,20 +142,5 @@ public final class ConfigurableClampedValue implements LevelBasedValue {
     @Override
     public int hashCode() {
         return Objects.hash(this.value, this.minReference, this.maxReference);
-    }
-
-    /**
-     * Internal wrapper bridging the protected resolution logic of {@link FloatPropertyListener}
-     * with the calculation pipeline.
-     */
-    private static final class PropertyWrapper extends FloatPropertyListener {
-        public PropertyWrapper(ConfigDescription description, Float defaultValue, Float min, Float max) {
-            super(description, defaultValue, min, max);
-        }
-
-        public float getValue() {
-            this.resolveProperty(false);
-            return (Float) this.cachedProperty.get();
-        }
     }
 }

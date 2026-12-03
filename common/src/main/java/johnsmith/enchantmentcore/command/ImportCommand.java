@@ -15,14 +15,20 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import johnsmith.configoverhauled.api.core.ConfigContainer;
+import johnsmith.configoverhauled.api.core.ConfigManager;
 import johnsmith.configoverhauled.api.registry.ConfigRegistry;
 import johnsmith.enchantmentcore.Constants;
-import johnsmith.enchantmentcore.config.Config;
 import johnsmith.enchantmentcore.api.registry.DataTransformerRegistry;
+import johnsmith.enchantmentcore.api.registry.TransformationScope;
+import johnsmith.enchantmentcore.api.registry.ValueImporterRegistry;
+import johnsmith.enchantmentcore.config.Config;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -32,10 +38,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.enchantment.Enchantment;
+
+import org.jetbrains.annotations.Nullable;
 
 public class ImportCommand {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -51,26 +59,101 @@ public class ImportCommand {
     private static final SuggestionProvider<CommandSourceStack> TARGET_SUGGESTIONS = (context, builder) ->
             SharedSuggestionProvider.suggest(ConfigRegistry.getDependentModIDs(), builder);
 
+    private static final SuggestionProvider<CommandSourceStack> TARGET_CONFIG_SUGGESTIONS = (context, builder) -> {
+        String targetNamespace;
+        try {
+            targetNamespace = StringArgumentType.getString(context, "target_namespace");
+        } catch (IllegalArgumentException e) {
+            return SharedSuggestionProvider.suggest(List.of(ConfigContainer.MAIN_ID), builder);
+        }
+        ConfigManager manager = ConfigRegistry.getManager(targetNamespace);
+        if (manager != null) {
+            List<String> configIds = manager.getConfigs().stream()
+                    .filter(Objects::nonNull)
+                    .map(ConfigContainer::id)
+                    .filter(id -> id != null && !id.isBlank())
+                    .toList();
+            if (!configIds.isEmpty()) {
+                return SharedSuggestionProvider.suggest(configIds, builder);
+            }
+        }
+        return SharedSuggestionProvider.suggest(List.of(ConfigContainer.MAIN_ID), builder);
+    };
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(Constants.MOD_ID)
                 .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
                 .then(Commands.literal("import")
                         .then(Commands.argument("source_namespace", StringArgumentType.word())
                                 .suggests(SOURCE_SUGGESTIONS)
-                                .then(Commands.argument("target_namespace", StringArgumentType.word())
-                                        .suggests(TARGET_SUGGESTIONS)
+                                // /enchantment_core import <source_namespace> pointer
+                                .then(Commands.literal(TransformationScope.POINTER.getSerializedName())
                                         .executes(context -> execute(
                                                 context.getSource(),
                                                 StringArgumentType.getString(context, "source_namespace"),
-                                                StringArgumentType.getString(context, "target_namespace")
+                                                null,
+                                                null,
+                                                TransformationScope.POINTER
                                         ))
+                                )
+                                // /enchantment_core import <source_namespace> configurable <target_namespace> [<target_config_id>]
+                                .then(Commands.literal(TransformationScope.CONFIGURABLE.getSerializedName())
+                                        .then(Commands.argument("target_namespace", StringArgumentType.word())
+                                                .suggests(TARGET_SUGGESTIONS)
+                                                .executes(context -> execute(
+                                                        context.getSource(),
+                                                        StringArgumentType.getString(context, "source_namespace"),
+                                                        StringArgumentType.getString(context, "target_namespace"),
+                                                        null,
+                                                        TransformationScope.CONFIGURABLE
+                                                ))
+                                                .then(Commands.argument("target_config_id", StringArgumentType.word())
+                                                        .suggests(TARGET_CONFIG_SUGGESTIONS)
+                                                        .executes(context -> execute(
+                                                                context.getSource(),
+                                                                StringArgumentType.getString(context, "source_namespace"),
+                                                                StringArgumentType.getString(context, "target_namespace"),
+                                                                StringArgumentType.getString(context, "target_config_id"),
+                                                                TransformationScope.CONFIGURABLE
+                                                        ))
+                                                )
+                                        )
+                                )
+                                // /enchantment_core import <source_namespace> full <target_namespace> [<target_config_id>]
+                                .then(Commands.literal(TransformationScope.FULL.getSerializedName())
+                                        .then(Commands.argument("target_namespace", StringArgumentType.word())
+                                                .suggests(TARGET_SUGGESTIONS)
+                                                .executes(context -> execute(
+                                                        context.getSource(),
+                                                        StringArgumentType.getString(context, "source_namespace"),
+                                                        StringArgumentType.getString(context, "target_namespace"),
+                                                        null,
+                                                        TransformationScope.FULL
+                                                ))
+                                                .then(Commands.argument("target_config_id", StringArgumentType.word())
+                                                        .suggests(TARGET_CONFIG_SUGGESTIONS)
+                                                        .executes(context -> execute(
+                                                                context.getSource(),
+                                                                StringArgumentType.getString(context, "source_namespace"),
+                                                                StringArgumentType.getString(context, "target_namespace"),
+                                                                StringArgumentType.getString(context, "target_config_id"),
+                                                                TransformationScope.FULL
+                                                        ))
+                                                )
+                                        )
                                 )
                         )
                 )
         );
     }
 
-    private static int execute(CommandSourceStack source, String sourceNamespace, String targetNamespace) {
+    private static int execute(
+            CommandSourceStack source,
+            String sourceNamespace,
+            @Nullable String targetNamespace,
+            @Nullable String targetConfigId,
+            TransformationScope scope
+    ) {
         Registry<Enchantment> registry = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Path outputDir = Paths.get("enchantment_core", "import", sourceNamespace, "enchantment");
 
@@ -81,42 +164,52 @@ public class ImportCommand {
             return 0;
         }
 
-        int processedCount = 0;
-        for (Map.Entry<ResourceKey<Enchantment>, Enchantment> entry : registry.entrySet()) {
-            Identifier id = entry.getKey().identifier();
-            if (!id.getNamespace().equals(sourceNamespace)) {
-                continue;
+        final String[] resolvedConfigHolder = new String[1];
+        int processedCount = ValueImporterRegistry.withTargetConfigId(targetConfigId, () -> {
+            if (targetNamespace != null) {
+                resolvedConfigHolder[0] = ValueImporterRegistry.resolveConfigId(targetNamespace);
             }
+            int count = 0;
+            for (Map.Entry<ResourceKey<Enchantment>, Enchantment> entry : registry.entrySet()) {
+                Identifier id = entry.getKey().identifier();
+                if (!id.getNamespace().equals(sourceNamespace)) {
+                    continue;
+                }
 
-            JsonElement encoded = Enchantment.DIRECT_CODEC.encodeStart(
-                    source.registryAccess().createSerializationContext(JsonOps.INSTANCE),
-                    entry.getValue()
-            ).getOrThrow();
+                JsonElement encoded = Enchantment.DIRECT_CODEC.encodeStart(
+                        source.registryAccess().createSerializationContext(JsonOps.INSTANCE),
+                        entry.getValue()
+                ).getOrThrow();
 
-            if (!encoded.isJsonObject()) {
-                continue;
+                if (!encoded.isJsonObject()) {
+                    continue;
+                }
+
+                JsonObject root = encoded.getAsJsonObject();
+                String name = id.getPath();
+
+                for (DataTransformerRegistry.Transformer transformer : DataTransformerRegistry.getTransformers()) {
+                    transformer.applyImport(root, targetNamespace, name, scope);
+                }
+
+                File outputFile = outputDir.resolve(name + ".json").toFile();
+                try (FileWriter writer = new FileWriter(outputFile)) {
+                    GSON.toJson(root, writer);
+                    count++;
+                } catch (IOException e) {
+                    Constants.LOG.error("I/O write failure for {}", id, e);
+                }
             }
-
-            JsonObject root = encoded.getAsJsonObject();
-            String name = id.getPath();
-
-            for (DataTransformerRegistry.Transformer transformer : DataTransformerRegistry.getTransformers()) {
-                transformer.applyImport(root, targetNamespace, name);
-            }
-
-            File outputFile = outputDir.resolve(name + ".json").toFile();
-            try (FileWriter writer = new FileWriter(outputFile)) {
-                GSON.toJson(root, writer);
-                processedCount++;
-            } catch (IOException e) {
-                Constants.LOG.error("I/O write failure for {}", id, e);
-            }
-        }
+            return count;
+        });
 
         final int finalCount = processedCount;
         String absolutePath = outputDir.toAbsolutePath().toString();
+        String targetInfo = targetNamespace != null
+                ? ", target: " + targetNamespace + "/" + resolvedConfigHolder[0]
+                : "";
 
-        source.sendSuccess(() -> Component.literal("Conversion complete. Modified " + finalCount + " records at\n")
+        source.sendSuccess(() -> Component.literal("Conversion complete (scope: " + scope.getSerializedName() + targetInfo + "). Modified " + finalCount + " records at\n")
                 .append(Component.literal(absolutePath)
                         .withStyle(style -> style
                                 .withColor(Config.LINK_COLOR.get())

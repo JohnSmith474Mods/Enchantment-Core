@@ -7,8 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Objects;
 
-import johnsmith.configoverhauled.api.ConfigManager;
-import johnsmith.configoverhauled.api.Property;
+import johnsmith.configoverhauled.api.core.ConfigManager;
+import johnsmith.configoverhauled.api.core.property.Property;
 import johnsmith.configoverhauled.api.data.ConfigDescription;
 import johnsmith.configoverhauled.api.registry.ConfigRegistry;
 import johnsmith.enchantmentcore.Constants;

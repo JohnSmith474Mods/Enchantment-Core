@@ -21,9 +21,6 @@
     ],
     "client": [
       "johnsmith.enchantmentcore.client.FabricClient"
-    ],
-    "modmenu": [
-      "johnsmith.enchantmentcore.client.ModMenuIntegration"
     ]
   },
   "mixins": [

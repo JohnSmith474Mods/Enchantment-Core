@@ -8,7 +8,6 @@ import johnsmith.enchantmentcore.api.config.PackInclusionType;
 import johnsmith.enchantmentcore.client.ForgeClient;
 import johnsmith.enchantmentcore.command.ImportCommand;
 import johnsmith.enchantmentcore.command.ExportCommand;
-import johnsmith.enchantmentcore.command.GenerateDescriptionKeysCommand;
 import johnsmith.enchantmentcore.command.SpellFieldCommand;
 import johnsmith.enchantmentcore.config.Config;
 import johnsmith.enchantmentcore.entity.ForgeEntities;
@@ -34,7 +33,6 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.NewRegistryEvent;
 import net.minecraftforge.registries.RegisterEvent;
 
@@ -45,11 +43,11 @@ public class Forge {
     public Forge(FMLJavaModLoadingContext context) {
         BusGroup modBusGroup = context.getModBusGroup();
 
-        // Resolve Config Path
-        Config.MANAGER.init(FMLPaths.CONFIGDIR.get());
+        // Initialize Config Manager (directory auto-resolved by Config Overhauled 2.0)
+        Config.MANAGER.init();
 
         // Initialize common classes
-        Common.initialize(ModList::isLoaded);
+        Common.initialize(ModList::isLoaded, () -> !FMLEnvironment.production);
 
         // Register Library Components
         NewRegistryEvent.BUS.addListener(ForgeRegistries::initialize);
@@ -75,7 +73,6 @@ public class Forge {
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
         ImportCommand.register(event.getDispatcher());
-        GenerateDescriptionKeysCommand.register(event.getDispatcher());
         ExportCommand.register(event.getDispatcher());
         SpellFieldCommand.register(event.getDispatcher());
     }
@@ -84,6 +81,7 @@ public class Forge {
         if (event.getPackType() == PackType.SERVER_DATA) {
             this.registerBuiltInPack(event, Constants.MOD_ID, "test_enchantments", "Enchantment Core Test Enchantments", PackInclusionType.OPTIONAL);
             this.registerBuiltInPack(event, "minecraft", "default_enchantments", "Configurable Default Enchantments", Config.CONFIGURABLE_DEFAULT_ENCHANTMENTS.get());
+            this.registerBuiltInPack(event, "minecraft", "vanilla_tooltip_data", "Vanilla Enchantment Tooltip Data", PackInclusionType.OPTIONAL);
         }
     }
 

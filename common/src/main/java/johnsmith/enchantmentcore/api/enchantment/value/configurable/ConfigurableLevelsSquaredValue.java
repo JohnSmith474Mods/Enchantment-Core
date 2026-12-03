@@ -58,8 +58,7 @@ public final class ConfigurableLevelsSquaredValue extends FloatPropertyListener 
      */
     @Override
     public float calculate(int level) {
-        this.resolveProperty(false);
-        return (float) Mth.square(level) + (Float) this.cachedProperty.get();
+        return (float) Mth.square(level) + this.get();
     }
 
     /**

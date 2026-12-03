@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Objects;
 
-import johnsmith.configoverhauled.api.data.ConfigDescription;
 import johnsmith.configoverhauled.api.listener.FloatPropertyListener;
 import johnsmith.enchantmentcore.api.config.ConfigReference;
 import johnsmith.enchantmentcore.api.enchantment.value.PolynomialValue;
@@ -65,16 +64,16 @@ public final class ConfigurablePolynomialValue implements LevelBasedValue {
     private final Float levelOffsetDefault;
 
     /** Live property listener for the scale coefficient. */
-    private final PropertyWrapper scaleListener;
+    private final FloatPropertyListener scaleListener;
 
     /** Live property listener for the exponent. */
-    private final PropertyWrapper powerListener;
+    private final FloatPropertyListener powerListener;
 
     /** Live property listener for the additive offset. */
-    private final PropertyWrapper offsetListener;
+    private final FloatPropertyListener offsetListener;
 
     /** Live property listener for the level offset. */
-    private final PropertyWrapper levelOffsetListener;
+    private final FloatPropertyListener levelOffsetListener;
 
     /**
      * Constructs a {@link ConfigurablePolynomialValue} bound to the specified configuration references.
@@ -101,10 +100,10 @@ public final class ConfigurablePolynomialValue implements LevelBasedValue {
         this.levelOffsetReference = levelOffsetReference;
         this.levelOffsetDefault = levelOffsetDefault;
 
-        this.scaleListener = new PropertyWrapper(scaleReference.resolve(), scaleDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
-        this.powerListener = new PropertyWrapper(powerReference.resolve(), powerDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
-        this.offsetListener = new PropertyWrapper(offsetReference.resolve(), offsetDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
-        this.levelOffsetListener = new PropertyWrapper(levelOffsetReference.resolve(), levelOffsetDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
+        this.scaleListener = new FloatPropertyListener(scaleReference.resolve(), scaleDefault);
+        this.powerListener = new FloatPropertyListener(powerReference.resolve(), powerDefault);
+        this.offsetListener = new FloatPropertyListener(offsetReference.resolve(), offsetDefault);
+        this.levelOffsetListener = new FloatPropertyListener(levelOffsetReference.resolve(), levelOffsetDefault);
     }
 
     /**
@@ -116,10 +115,10 @@ public final class ConfigurablePolynomialValue implements LevelBasedValue {
      */
     @Override
     public float calculate(int level) {
-        float scaleVal = this.scaleListener.getValue();
-        float powerVal = this.powerListener.getValue();
-        float offsetVal = this.offsetListener.getValue();
-        float levelOffsetVal = this.levelOffsetListener.getValue();
+        float scaleVal = this.scaleListener.get();
+        float powerVal = this.powerListener.get();
+        float offsetVal = this.offsetListener.get();
+        float levelOffsetVal = this.levelOffsetListener.get();
 
         return (float) (offsetVal + (scaleVal * Math.pow(level + levelOffsetVal, powerVal)));
     }
@@ -199,20 +198,5 @@ public final class ConfigurablePolynomialValue implements LevelBasedValue {
     @Override
     public int hashCode() {
         return Objects.hash(this.scaleReference, this.powerReference, this.offsetReference, this.levelOffsetReference);
-    }
-
-    /**
-     * Internal wrapper bridging the protected resolution logic of {@link FloatPropertyListener}
-     * with the calculation pipeline.
-     */
-    private static final class PropertyWrapper extends FloatPropertyListener {
-        public PropertyWrapper(ConfigDescription description, Float defaultValue, Float min, Float max) {
-            super(description, defaultValue, min, max);
-        }
-
-        public float getValue() {
-            this.resolveProperty(false);
-            return (Float) this.cachedProperty.get();
-        }
     }
 }

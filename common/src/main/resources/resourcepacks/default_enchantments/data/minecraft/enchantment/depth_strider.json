@@ -5,8 +5,9 @@
   "supported_items": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "depth_strider",
+      "group": "depth_strider.applicability",
       "property": "supported_items"
     },
     "fallback": "#minecraft:enchantable/foot_armor"
@@ -14,6 +15,7 @@
   "weight": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "depth_strider",
       "property": "weight"
@@ -23,6 +25,7 @@
   "max_level": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "depth_strider",
       "property": "max_level"
@@ -33,8 +36,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "depth_strider",
+        "group": "depth_strider.cost",
         "property": "min_cost_base"
       },
       "fallback": 10
@@ -42,8 +46,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "depth_strider",
+        "group": "depth_strider.cost",
         "property": "min_cost_per_level"
       },
       "fallback": 10
@@ -53,8 +58,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "depth_strider",
+        "group": "depth_strider.cost",
         "property": "max_cost_base"
       },
       "fallback": 25
@@ -62,8 +68,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "depth_strider",
+        "group": "depth_strider.cost",
         "property": "max_cost_per_level"
       },
       "fallback": 10
@@ -72,8 +79,9 @@
   "anvil_cost": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "depth_strider",
+      "group": "depth_strider.cost",
       "property": "anvil_cost"
     },
     "fallback": 4
@@ -81,8 +89,9 @@
   "slots": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "depth_strider",
+      "group": "depth_strider.applicability",
       "property": "slots"
     },
     "fallback": [
@@ -96,21 +105,27 @@
         "id": "minecraft:enchantment.depth_strider",
         "attribute": "minecraft:water_movement_efficiency",
         "amount": {
-          "base_config": {
-            "mod_id": "enchantment_core",
-            "category": "enchantment",
-            "group": "depth_strider",
-            "property": "amount_base"
+          "id": "amount",
+          "value": {
+            "base_config": {
+              "mod_id": "enchantment_core",
+              "config_id": "enchantments",
+              "category": "enchantment",
+              "group": "depth_strider",
+              "property": "amount_base"
+            },
+            "base_default": 0.33333334,
+            "per_level_config": {
+              "mod_id": "enchantment_core",
+              "config_id": "enchantments",
+              "category": "enchantment",
+              "group": "depth_strider",
+              "property": "amount_per_level"
+            },
+            "per_level_default": 0.33333334,
+            "type": "enchantment_core:configurable_linear"
           },
-          "base_default": 0.33333334,
-          "per_level_config": {
-            "mod_id": "enchantment_core",
-            "category": "enchantment",
-            "group": "depth_strider",
-            "property": "amount_per_level"
-          },
-          "per_level_default": 0.33333334,
-          "type": "enchantment_core:configurable_linear"
+          "type": "enchantment_core:pointer"
         },
         "operation": "add_value"
       }

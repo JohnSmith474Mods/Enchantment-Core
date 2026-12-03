@@ -1,7 +1,10 @@
 package johnsmith.enchantmentcore.api.client.render;
 
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import johnsmith.enchantmentcore.api.enchantment.spellfield.entity.AnchorVisualConfig;
 
@@ -16,8 +19,8 @@ import org.jetbrains.annotations.Nullable;
  * spell field anchors referenced via {@link AnchorVisualConfig#modelId()}.
  */
 public final class AnchorRendererRegistry {
-    /** Internal lookup table mapping model resource locations to their corresponding renderer delegates. */
-    private static final Map<Identifier, AnchorModelRenderer> RENDERERS = new HashMap<>();
+    /** Thread-safe lookup table mapping model resource locations to their corresponding renderer delegates. */
+    private static final Map<Identifier, AnchorModelRenderer> RENDERERS = new ConcurrentHashMap<>();
 
     /** Private constructor to prevent instantiation of this static registry utility. */
     private AnchorRendererRegistry() {}
@@ -29,7 +32,7 @@ public final class AnchorRendererRegistry {
      * @param renderer The {@link AnchorModelRenderer} delegate responsible for rendering the custom model.
      */
     public static void register(Identifier modelId, AnchorModelRenderer renderer) {
-        RENDERERS.put(modelId, renderer);
+        RENDERERS.put(Objects.requireNonNull(modelId, "modelId"), Objects.requireNonNull(renderer, "renderer"));
     }
 
     /**
@@ -38,7 +41,16 @@ public final class AnchorRendererRegistry {
      * @param modelId The unique {@link Identifier} identifier of the model.
      * @return The bound {@link AnchorModelRenderer} delegate, or {@code null} if no renderer is registered for the identifier.
      */
-    public static @Nullable AnchorModelRenderer get(Identifier modelId) {
-        return RENDERERS.get(modelId);
+    public static @Nullable AnchorModelRenderer get(@Nullable Identifier modelId) {
+        return modelId != null ? RENDERERS.get(modelId) : null;
+    }
+
+    /**
+     * Returns an unmodifiable view of all registered custom anchor model identifiers.
+     *
+     * @return Set of registered model {@link Identifier}s.
+     */
+    public static Set<Identifier> getRegisteredIds() {
+        return Collections.unmodifiableSet(RENDERERS.keySet());
     }
 }

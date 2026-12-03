@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Objects;
 
-import johnsmith.configoverhauled.api.data.ConfigDescription;
 import johnsmith.configoverhauled.api.listener.FloatPropertyListener;
 import johnsmith.enchantmentcore.api.config.ConfigReference;
 import johnsmith.enchantmentcore.api.enchantment.value.DiminishingReturnsValue;
@@ -56,13 +55,13 @@ public final class ConfigurableDiminishingReturnsValue implements LevelBasedValu
     private final Float minimumDefault;
 
     /** Live property listener for the base value. */
-    private final PropertyWrapper baseListener;
+    private final FloatPropertyListener baseListener;
 
     /** Live property listener for the decrement value. */
-    private final PropertyWrapper decrementListener;
+    private final FloatPropertyListener decrementListener;
 
     /** Live property listener for the minimum floor value. */
-    private final PropertyWrapper minimumListener;
+    private final FloatPropertyListener minimumListener;
 
     /**
      * Constructs a {@link ConfigurableDiminishingReturnsValue} bound to the specified configuration references.
@@ -84,9 +83,9 @@ public final class ConfigurableDiminishingReturnsValue implements LevelBasedValu
         this.minimumReference = minimumReference;
         this.minimumDefault = minimumDefault;
 
-        this.baseListener = new PropertyWrapper(baseReference.resolve(), baseDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
-        this.decrementListener = new PropertyWrapper(decrementReference.resolve(), decrementDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
-        this.minimumListener = new PropertyWrapper(minimumReference.resolve(), minimumDefault, -Float.MAX_VALUE, Float.MAX_VALUE);
+        this.baseListener = new FloatPropertyListener(baseReference.resolve(), baseDefault);
+        this.decrementListener = new FloatPropertyListener(decrementReference.resolve(), decrementDefault);
+        this.minimumListener = new FloatPropertyListener(minimumReference.resolve(), minimumDefault);
     }
 
     /**
@@ -100,9 +99,9 @@ public final class ConfigurableDiminishingReturnsValue implements LevelBasedValu
     public float calculate(int level) {
         if (level <= 0) return 0;
 
-        float baseVal = this.baseListener.getValue();
-        float decrementVal = this.decrementListener.getValue();
-        float minimumVal = this.minimumListener.getValue();
+        float baseVal = this.baseListener.get();
+        float decrementVal = this.decrementListener.get();
+        float minimumVal = this.minimumListener.get();
 
         if (decrementVal <= 0.0001f) {
             if (decrementVal == 0) {
@@ -204,20 +203,5 @@ public final class ConfigurableDiminishingReturnsValue implements LevelBasedValu
     @Override
     public int hashCode() {
         return Objects.hash(this.baseReference, this.decrementReference, this.minimumReference);
-    }
-
-    /**
-     * Internal wrapper bridging the protected resolution logic of {@link FloatPropertyListener}
-     * with the calculation pipeline.
-     */
-    private static final class PropertyWrapper extends FloatPropertyListener {
-        public PropertyWrapper(ConfigDescription description, Float defaultValue, Float min, Float max) {
-            super(description, defaultValue, min, max);
-        }
-
-        public float getValue() {
-            this.resolveProperty(false);
-            return (Float) this.cachedProperty.get();
-        }
     }
 }

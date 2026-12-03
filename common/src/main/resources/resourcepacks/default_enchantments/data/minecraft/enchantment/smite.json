@@ -5,8 +5,9 @@
   "supported_items": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "smite",
+      "group": "smite.applicability",
       "property": "supported_items"
     },
     "fallback": "#minecraft:enchantable/weapon"
@@ -14,8 +15,9 @@
   "primary_items": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "smite",
+      "group": "smite.applicability",
       "property": "primary_items"
     },
     "fallback": "#minecraft:enchantable/melee_weapon"
@@ -23,6 +25,7 @@
   "weight": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "smite",
       "property": "weight"
@@ -32,6 +35,7 @@
   "max_level": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
       "group": "smite",
       "property": "max_level"
@@ -42,8 +46,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "smite",
+        "group": "smite.cost",
         "property": "min_cost_base"
       },
       "fallback": 5
@@ -51,8 +56,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "smite",
+        "group": "smite.cost",
         "property": "min_cost_per_level"
       },
       "fallback": 8
@@ -62,8 +68,9 @@
     "base": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "smite",
+        "group": "smite.cost",
         "property": "max_cost_base"
       },
       "fallback": 25
@@ -71,8 +78,9 @@
     "per_level_above_first": {
       "config": {
         "mod_id": "enchantment_core",
+        "config_id": "enchantments",
         "category": "enchantment",
-        "group": "smite",
+        "group": "smite.cost",
         "property": "max_cost_per_level"
       },
       "fallback": 8
@@ -81,8 +89,9 @@
   "anvil_cost": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "smite",
+      "group": "smite.cost",
       "property": "anvil_cost"
     },
     "fallback": 2
@@ -90,8 +99,9 @@
   "slots": {
     "config": {
       "mod_id": "enchantment_core",
+      "config_id": "enchantments",
       "category": "enchantment",
-      "group": "smite",
+      "group": "smite.applicability",
       "property": "slots"
     },
     "fallback": [
@@ -104,21 +114,27 @@
       {
         "effect": {
           "value": {
-            "base_config": {
-              "mod_id": "enchantment_core",
-              "category": "enchantment",
-              "group": "smite",
-              "property": "value_base"
+            "id": "value",
+            "value": {
+              "base_config": {
+                "mod_id": "enchantment_core",
+                "config_id": "enchantments",
+                "category": "enchantment",
+                "group": "smite",
+                "property": "value_base"
+              },
+              "base_default": 2.5,
+              "per_level_config": {
+                "mod_id": "enchantment_core",
+                "config_id": "enchantments",
+                "category": "enchantment",
+                "group": "smite",
+                "property": "value_per_level"
+              },
+              "per_level_default": 2.5,
+              "type": "enchantment_core:configurable_linear"
             },
-            "base_default": 2.5,
-            "per_level_config": {
-              "mod_id": "enchantment_core",
-              "category": "enchantment",
-              "group": "smite",
-              "property": "value_per_level"
-            },
-            "per_level_default": 2.5,
-            "type": "enchantment_core:configurable_linear"
+            "type": "enchantment_core:pointer"
           },
           "type": "minecraft:add"
         },

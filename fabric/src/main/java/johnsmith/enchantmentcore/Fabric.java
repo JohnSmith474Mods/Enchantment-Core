@@ -2,7 +2,6 @@ package johnsmith.enchantmentcore;
 
 import johnsmith.enchantmentcore.api.config.PackInclusionType;
 import johnsmith.enchantmentcore.command.ExportCommand;
-import johnsmith.enchantmentcore.command.GenerateDescriptionKeysCommand;
 import johnsmith.enchantmentcore.command.ImportCommand;
 import johnsmith.enchantmentcore.command.SpellFieldCommand;
 import johnsmith.enchantmentcore.config.Config;
@@ -28,11 +27,14 @@ public class Fabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        // Resolve Config Path
-        Config.MANAGER.init(FabricLoader.getInstance().getConfigDir());
+        // Initialize Config Manager (directory auto-resolved by Config Overhauled 2.0)
+        Config.MANAGER.init();
 
         // Initialize common classes
-        Common.initialize(FabricLoader.getInstance()::isModLoaded);
+        Common.initialize(
+                FabricLoader.getInstance()::isModLoaded,
+                FabricLoader.getInstance()::isDevelopmentEnvironment
+        );
 
         // Initialize Custom Registries & Library Components
         FabricRegistries.initialize();
@@ -44,7 +46,6 @@ public class Fabric implements ModInitializer {
         // Register Commands
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
             ExportCommand.register(dispatcher);
-            GenerateDescriptionKeysCommand.register(dispatcher);
             ImportCommand.register(dispatcher);
             SpellFieldCommand.register(dispatcher);
         });
@@ -63,6 +64,7 @@ public class Fabric implements ModInitializer {
         // Register Optional Data
         this.registerBuiltInPack(Constants.MOD_ID, "test_enchantments", "Enchantment Core Test Enchantments", PackInclusionType.OPTIONAL);
         this.registerBuiltInPack("minecraft", "default_enchantments", "Configurable Default Enchantments", Config.CONFIGURABLE_DEFAULT_ENCHANTMENTS.get());
+        this.registerBuiltInPack("minecraft", "vanilla_tooltip_data", "Vanilla Enchantment Tooltip Data", PackInclusionType.OPTIONAL);
     }
 
     private void registerBuiltInPack(String namespace, String directory, String name, PackInclusionType inclusionType) {
