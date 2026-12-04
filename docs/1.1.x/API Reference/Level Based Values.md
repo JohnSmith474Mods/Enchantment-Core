@@ -17,11 +17,11 @@ Registers custom mathematical formula codecs into the vanilla `LevelBasedValue` 
 
 ### `ConfigReference`
 
-Defines a configuration target and an optional fallback. Resolves the active target based on mod load status and handles orphaned configurations. This object utilizes an `Either` codec, allowing it to be defined either directly as a single [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) object, or as a dual-target object with primary and fallback configurations.
+Defines a configuration target and an optional fallback. Resolves the active target based on mod load status and handles orphaned configurations. This object utilizes an `Either` codec, allowing it to be defined either directly as a single [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription) object, or as a dual-target object with primary and fallback configurations.
 
 {% tabs %}
 {% tab title="Direct Definition" %}
-Define the reference directly using the properties of a [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference).
+Define the reference directly using the properties of a [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription).
 
 ```json
 {
@@ -38,8 +38,8 @@ Defines a primary target, falling back to a secondary target if the primary mod 
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `try_config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The primary configuration target to attempt loading. |
-| `else_config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The fallback configuration target if the primary mod is missing. |
+| `try_config` | [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription) | Yes | - | The primary configuration target to attempt loading. |
+| `else_config` | [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription) | Yes | - | The fallback configuration target if the primary mod is missing. |
 
 ```json
 {
@@ -287,7 +287,7 @@ A dynamic delegation codec that executes entirely different `LevelBasedValue` lo
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The target configuration property to read at runtime. |
+| `config` | [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription) | Yes | - | The target configuration property to read at runtime. |
 | `cases` | `Map<String, LevelBasedValue>` | Yes | - | A map of stringified config states mapped to their respective value logic. |
 | `fallback` | `LevelBasedValue` | Yes | - | The logic executed if the config property is invalid, missing, or unmatched. |
 

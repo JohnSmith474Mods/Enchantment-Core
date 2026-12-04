@@ -29,7 +29,7 @@ Enchantment Core intercepts Minecraft's core Enchantment codec to allow static p
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | Runtime configuration target. |
+| `config` | [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription) | Yes | - | Runtime configuration target. |
 | `fallback` | `Integer` | Yes | - | Static fallback value. |
 
 {% code title="Template" %}
@@ -86,7 +86,7 @@ Enchantment Core intercepts Minecraft's core Enchantment codec to allow static p
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | Runtime configuration target. |
+| `config` | [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription) | Yes | - | Runtime configuration target. |
 | `fallback` | `String` OR `List<String>` | Yes | - | Static fallback item/tag identifiers. |
 
 {% code title="Template" %}
@@ -112,7 +112,7 @@ Enchantment Core intercepts Minecraft's core Enchantment codec to allow static p
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | Runtime configuration target. |
+| `config` | [`ConfigDescription`](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/api-reference#configdescription) | Yes | - | Runtime configuration target. |
 | `fallback` | `String` OR `List<String>` | Yes | - | Static fallback equipment slot groups. |
 
 {% code title="Template" %}

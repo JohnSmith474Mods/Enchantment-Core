@@ -26,5 +26,5 @@ Whether you are a player looking to seamlessly tweak your game's balance or a de
 {% hint style="info" %}
 **Want to learn more about the configuration engine powering Enchantment Core?**
 
-Check out [Config Understood](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki), the official wiki for **Config Overhauled**, for a deep dive into dynamic property generation and state synchronization.
+Check out [Config Understood](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x), the official documentation for **Config Overhauled**, for a deep dive into dynamic property generation and state synchronization.
 {% endhint %}

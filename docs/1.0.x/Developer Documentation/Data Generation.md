@@ -377,4 +377,4 @@ Move those modified JSON files directly into your `common/src/main/generated/dat
 {% endstep %}
 {% endstepper %}
 
-Your datapack is now perfectly formatted and fully bound to runtime configurations! Refer to the `Config Overhauled` [wiki](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/Graphical-Interface-and-Localization#localization-data-export) to generate translation keys for the configurable enchantments.
+Your datapack is now perfectly formatted and fully bound to runtime configurations! Refer to the `Config Overhauled` [documentation](https://johnsmith474mods.gitbook.io/config-overhauled/1.0.x/graphical-interface-and-localization#localization-data-export) to generate translation keys for the configurable enchantments.
