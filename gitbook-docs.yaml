@@ -1,0 +1,17 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Enchantment Core
+  structure:
+    - type: space
+      key: v1-0-x
+      title: 1.0.x
+      path: 1.0.x
+      content:
+        directory: ./docs/1.0.x
+    - type: space
+      key: v1-1-x
+      title: 1.1.x
+      path: 1.1.x
+      default: true
+      content:
+        directory: ./docs/1.1.x
