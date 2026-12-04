@@ -1,6 +1,6 @@
 # Summary
 
-* [Welcome to Enchantment Core](README.md "Home")
+* [Welcome to Enchantment Understood](README.md "Home")
 
 ## Guides
 

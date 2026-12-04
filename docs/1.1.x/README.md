@@ -2,11 +2,11 @@
 description: "Official documentation for Enchantment Core 1.1.x — a multi-loader library for data-driven, configurable enchantments."
 ---
 
-# Welcome to Enchantment Core
+# Welcome to Enchantment Understood
 
-![Enchantment Core Banner](https://i.imgur.com/JkWeTGH.png)
+![](https://i.imgur.com/JkWeTGH.png)
 
-Welcome to **Enchantment Understood**, the official documentation for **Enchantment Core** (`1.1.x`).
+The official documentation for **Enchantment Core** (`1.1.x`).
 
 Enchantment Core is a powerful library mod designed to significantly reduce the friction of creating complex, highly configurable, data-driven enchantments across multi-loader environments (**Fabric**, **Forge**, and **NeoForge**).
 
