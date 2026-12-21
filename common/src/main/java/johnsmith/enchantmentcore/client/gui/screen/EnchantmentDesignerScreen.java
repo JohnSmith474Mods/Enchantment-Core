@@ -1345,7 +1345,7 @@ public class EnchantmentDesignerScreen extends DesignerShellScreen<EnchantmentDr
         }
         List<CodeBtnRect> btns = getVisualCodeToolbarButtons();
         if (btns.isEmpty()) return null;
-        return btns.get(Mth.clamp(this.codePaneBtnIndex, 0, btns.size() - 1));
+        return btns.get(Math.clamp(this.codePaneBtnIndex, 0, btns.size() - 1));
     }
 
     private void ensureCodeAreaSynced(int x, int y, int w, int h) {
@@ -1444,7 +1444,7 @@ public class EnchantmentDesignerScreen extends DesignerShellScreen<EnchantmentDr
         gui.fill(innerLeft, y + 42, innerRight, y + 43, DesignerTheme.CO_DIVIDER_COLOR);
 
         if (this.codeArea != null) {
-            this.codeArea.extractRenderState(gui, mouseX, mouseY, partialTick);
+            this.codeArea.extractRenderState(gui);
         }
     }
 
@@ -1575,7 +1575,7 @@ public class EnchantmentDesignerScreen extends DesignerShellScreen<EnchantmentDr
             case TOOLBAR_BTN -> {
                 List<CodeBtnRect> btns = getVisualCodeToolbarButtons();
                 if (!btns.isEmpty()) {
-                    int idx = Mth.clamp(this.codePaneBtnIndex, 0, btns.size() - 1);
+                    int idx = Math.clamp(this.codePaneBtnIndex, 0, btns.size() - 1);
                     CodeBtnRect btn = btns.get(idx);
                     output.add(NarratedElementType.TITLE, Component.literal(btn.label() + ", button"));
                     output.add(NarratedElementType.POSITION, Component.literal((idx + 1) + " of " + btns.size() + " in code toolbar"));
@@ -1647,7 +1647,7 @@ public class EnchantmentDesignerScreen extends DesignerShellScreen<EnchantmentDr
                 List<CodeBtnRect> btns = getVisualCodeToolbarButtons();
                 if (!btns.isEmpty()) {
                     if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
-                        CodeBtnRect btn = btns.get(Mth.clamp(this.codePaneBtnIndex, 0, btns.size() - 1));
+                        CodeBtnRect btn = btns.get(Math.clamp(this.codePaneBtnIndex, 0, btns.size() - 1));
                         DesignerTheme.playClickSound();
                         btn.onClick().run();
                         return true;

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Mixin targeting the unified equipment rendering pipeline.
@@ -29,7 +29,7 @@ public abstract class EquipmentLayerRendererMixin {
 
     // Define the type-erased target descriptor constant for clarity and reuse.
     @Unique
-    private static final String TARGET_METHOD = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V";
+    private static final String TARGET_METHOD = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I";
 
     /**
      * Intercepts the SubmitNodeCollector parameter before it is processed by the renderer.
@@ -62,7 +62,7 @@ public abstract class EquipmentLayerRendererMixin {
             method = TARGET_METHOD,
             at = @At("RETURN")
     )
-    private void enchantment_core$clearEquipmentAlpha(CallbackInfo ci) {
+    private void enchantment_core$clearEquipmentAlpha(CallbackInfoReturnable<Integer> cir) {
         TransparencyRenderHelper.clearAlphaActive();
     }
 

@@ -2,7 +2,6 @@ package johnsmith.enchantmentcore.client.command;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -25,7 +24,8 @@ import johnsmith.enchantmentcore.client.gui.screen.SpellFieldDesignerScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -142,7 +142,7 @@ public final class EnchantmentCoreClientCommands {
             Set<String> namespaces = registry.keySet().stream()
                     .map(Identifier::getNamespace)
                     .collect(Collectors.toSet());
-            return SharedSuggestionProvider.suggest(namespaces, builder);
+            return SuggestionContext.suggest(namespaces, builder);
         };
 
         SuggestionProvider<S> createNamespaceSuggestions = (context, builder) -> {
@@ -154,7 +154,7 @@ public final class EnchantmentCoreClientCommands {
             }
             DesignStorage.listSavedEnchantments().forEach(id -> namespaces.add(id.getNamespace()));
             DesignStorage.listSavedSpellFields().forEach(id -> namespaces.add(id.getNamespace()));
-            return SharedSuggestionProvider.suggest(namespaces, builder);
+            return SuggestionContext.suggest(namespaces, builder);
         };
 
         SuggestionProvider<S> describeEnchantmentPathSuggestions = (context, builder) -> {
@@ -162,12 +162,12 @@ public final class EnchantmentCoreClientCommands {
             if (registry == null) {
                 return builder.buildFuture();
             }
-            String namespace = StringArgumentType.getString(context, "target_namespace");
+            String namespace = StringArgument.getString(context, "target_namespace");
             Set<String> paths = registry.keySet().stream()
                     .filter(id -> id.getNamespace().equals(namespace))
                     .map(Identifier::getPath)
                     .collect(Collectors.toSet());
-            return SharedSuggestionProvider.suggest(paths, builder);
+            return SuggestionContext.suggest(paths, builder);
         };
 
         SuggestionProvider<S> editEnchantmentNamespaceSuggestions = (context, builder) -> {
@@ -177,11 +177,11 @@ public final class EnchantmentCoreClientCommands {
                 registry.keySet().forEach(id -> namespaces.add(id.getNamespace()));
             }
             DesignStorage.listSavedEnchantments().forEach(id -> namespaces.add(id.getNamespace()));
-            return SharedSuggestionProvider.suggest(namespaces, builder);
+            return SuggestionContext.suggest(namespaces, builder);
         };
 
         SuggestionProvider<S> editEnchantmentIdSuggestions = (context, builder) -> {
-            String ns = StringArgumentType.getString(context, "namespace");
+            String ns = StringArgument.getString(context, "namespace");
             Set<String> paths = new LinkedHashSet<>();
             Registry<Enchantment> registry = getClientEnchantmentRegistry();
             if (registry != null) {
@@ -190,37 +190,37 @@ public final class EnchantmentCoreClientCommands {
             DesignStorage.listSavedEnchantments().stream()
                     .filter(id -> id.getNamespace().equals(ns))
                     .forEach(id -> paths.add(id.getPath()));
-            return SharedSuggestionProvider.suggest(paths, builder);
+            return SuggestionContext.suggest(paths, builder);
         };
 
         SuggestionProvider<S> editSpellFieldNamespaceSuggestions = (context, builder) -> {
             Set<String> namespaces = DesignStorage.listSavedSpellFields().stream()
                     .map(Identifier::getNamespace)
                     .collect(Collectors.toCollection(LinkedHashSet::new));
-            return SharedSuggestionProvider.suggest(namespaces, builder);
+            return SuggestionContext.suggest(namespaces, builder);
         };
 
         SuggestionProvider<S> editSpellFieldIdSuggestions = (context, builder) -> {
-            String ns = StringArgumentType.getString(context, "namespace");
+            String ns = StringArgument.getString(context, "namespace");
             Set<String> paths = DesignStorage.listSavedSpellFields().stream()
                     .filter(id -> id.getNamespace().equals(ns))
                     .map(Identifier::getPath)
                     .collect(Collectors.toCollection(LinkedHashSet::new));
-            return SharedSuggestionProvider.suggest(paths, builder);
+            return SuggestionContext.suggest(paths, builder);
         };
 
         dispatcher.register(
                 LiteralArgumentBuilder.<S>literal(Constants.MOD_ID)
                         // /enchantment_core describe <target_namespace> <target_enchantment>
                         .then(LiteralArgumentBuilder.<S>literal("describe")
-                                .then(RequiredArgumentBuilder.<S, String>argument("target_namespace", StringArgumentType.word())
+                                .then(RequiredArgumentBuilder.<S, String>argument("target_namespace", StringArgument.word())
                                         .suggests(registryNamespaceSuggestions)
-                                        .then(RequiredArgumentBuilder.<S, String>argument("target_enchantment", StringArgumentType.word())
+                                        .then(RequiredArgumentBuilder.<S, String>argument("target_enchantment", StringArgument.word())
                                                 .suggests(describeEnchantmentPathSuggestions)
                                                 .executes(context -> executeDescribe(
                                                         context.getSource(),
-                                                        StringArgumentType.getString(context, "target_namespace"),
-                                                        StringArgumentType.getString(context, "target_enchantment"),
+                                                        StringArgument.getString(context, "target_namespace"),
+                                                        StringArgument.getString(context, "target_enchantment"),
                                                         sendSuccess,
                                                         sendFailure
                                                 ))
@@ -230,20 +230,20 @@ public final class EnchantmentCoreClientCommands {
                         // /enchantment_core create <enchantment|spell_field> <new_id> [target_namespace]
                         .then(LiteralArgumentBuilder.<S>literal("create")
                                 .then(LiteralArgumentBuilder.<S>literal("enchantment")
-                                        .then(RequiredArgumentBuilder.<S, String>argument("new_id", StringArgumentType.word())
+                                        .then(RequiredArgumentBuilder.<S, String>argument("new_id", StringArgument.word())
                                                 .executes(context -> executeCreateEnchantment(
                                                         context.getSource(),
                                                         Constants.MOD_ID,
-                                                        StringArgumentType.getString(context, "new_id"),
+                                                        StringArgument.getString(context, "new_id"),
                                                         sendSuccess,
                                                         sendFailure
                                                 ))
-                                                .then(RequiredArgumentBuilder.<S, String>argument("target_namespace", StringArgumentType.word())
+                                                .then(RequiredArgumentBuilder.<S, String>argument("target_namespace", StringArgument.word())
                                                         .suggests(createNamespaceSuggestions)
                                                         .executes(context -> executeCreateEnchantment(
                                                                 context.getSource(),
-                                                                StringArgumentType.getString(context, "target_namespace"),
-                                                                StringArgumentType.getString(context, "new_id"),
+                                                                StringArgument.getString(context, "target_namespace"),
+                                                                StringArgument.getString(context, "new_id"),
                                                                 sendSuccess,
                                                                 sendFailure
                                                         ))
@@ -251,20 +251,20 @@ public final class EnchantmentCoreClientCommands {
                                         )
                                 )
                                 .then(LiteralArgumentBuilder.<S>literal("spell_field")
-                                        .then(RequiredArgumentBuilder.<S, String>argument("new_id", StringArgumentType.word())
+                                        .then(RequiredArgumentBuilder.<S, String>argument("new_id", StringArgument.word())
                                                 .executes(context -> executeCreateSpellField(
                                                         context.getSource(),
                                                         Constants.MOD_ID,
-                                                        StringArgumentType.getString(context, "new_id"),
+                                                        StringArgument.getString(context, "new_id"),
                                                         sendSuccess,
                                                         sendFailure
                                                 ))
-                                                .then(RequiredArgumentBuilder.<S, String>argument("target_namespace", StringArgumentType.word())
+                                                .then(RequiredArgumentBuilder.<S, String>argument("target_namespace", StringArgument.word())
                                                         .suggests(createNamespaceSuggestions)
                                                         .executes(context -> executeCreateSpellField(
                                                                 context.getSource(),
-                                                                StringArgumentType.getString(context, "target_namespace"),
-                                                                StringArgumentType.getString(context, "new_id"),
+                                                                StringArgument.getString(context, "target_namespace"),
+                                                                StringArgument.getString(context, "new_id"),
                                                                 sendSuccess,
                                                                 sendFailure
                                                         ))
@@ -275,14 +275,14 @@ public final class EnchantmentCoreClientCommands {
                         // /enchantment_core edit <enchantment|spell_field> <namespace> <id>
                         .then(LiteralArgumentBuilder.<S>literal("edit")
                                 .then(LiteralArgumentBuilder.<S>literal("enchantment")
-                                        .then(RequiredArgumentBuilder.<S, String>argument("namespace", StringArgumentType.word())
+                                        .then(RequiredArgumentBuilder.<S, String>argument("namespace", StringArgument.word())
                                                 .suggests(editEnchantmentNamespaceSuggestions)
-                                                .then(RequiredArgumentBuilder.<S, String>argument("id", StringArgumentType.word())
+                                                .then(RequiredArgumentBuilder.<S, String>argument("id", StringArgument.word())
                                                         .suggests(editEnchantmentIdSuggestions)
                                                         .executes(context -> executeEditEnchantment(
                                                                 context.getSource(),
-                                                                StringArgumentType.getString(context, "namespace"),
-                                                                StringArgumentType.getString(context, "id"),
+                                                                StringArgument.getString(context, "namespace"),
+                                                                StringArgument.getString(context, "id"),
                                                                 sendSuccess,
                                                                 sendFailure
                                                         ))
@@ -290,14 +290,14 @@ public final class EnchantmentCoreClientCommands {
                                         )
                                 )
                                 .then(LiteralArgumentBuilder.<S>literal("spell_field")
-                                        .then(RequiredArgumentBuilder.<S, String>argument("namespace", StringArgumentType.word())
+                                        .then(RequiredArgumentBuilder.<S, String>argument("namespace", StringArgument.word())
                                                 .suggests(editSpellFieldNamespaceSuggestions)
-                                                .then(RequiredArgumentBuilder.<S, String>argument("id", StringArgumentType.word())
+                                                .then(RequiredArgumentBuilder.<S, String>argument("id", StringArgument.word())
                                                         .suggests(editSpellFieldIdSuggestions)
                                                         .executes(context -> executeEditSpellField(
                                                                 context.getSource(),
-                                                                StringArgumentType.getString(context, "namespace"),
-                                                                StringArgumentType.getString(context, "id"),
+                                                                StringArgument.getString(context, "namespace"),
+                                                                StringArgument.getString(context, "id"),
                                                                 sendSuccess,
                                                                 sendFailure
                                                         ))

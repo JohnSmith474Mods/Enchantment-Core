@@ -33,6 +33,34 @@ public class RenderTypeMixin {
     }
 
     /**
+     * Intercepts the entitySolidGlint render type request (used by enchanted special models such as shields and tridents).
+     * Substitutes the render type with entityTranslucentCull if an alpha multiplier is active.
+     *
+     * @param location The resource location of the texture.
+     * @param cir      The callback information returnable.
+     */
+    @Inject(method = "entitySolidGlint(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;", at = @At("HEAD"), cancellable = true)
+    private static void enchantment_core$upgradeEntitySolidGlint(Identifier location, CallbackInfoReturnable<RenderType> cir) {
+        if (TransparencyRenderHelper.isAlphaActive()) {
+            cir.setReturnValue(RenderTypes.entityTranslucentCull(location));
+        }
+    }
+
+    /**
+     * Intercepts the entitySolidZOffsetForward render type request.
+     * Substitutes the render type with entityTranslucentCull if an alpha multiplier is active.
+     *
+     * @param location The resource location of the texture.
+     * @param cir      The callback information returnable.
+     */
+    @Inject(method = "entitySolidZOffsetForward(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;", at = @At("HEAD"), cancellable = true)
+    private static void enchantment_core$upgradeEntitySolidZOffsetForward(Identifier location, CallbackInfoReturnable<RenderType> cir) {
+        if (TransparencyRenderHelper.isAlphaActive()) {
+            cir.setReturnValue(RenderTypes.entityTranslucentCull(location));
+        }
+    }
+
+    /**
      * Intercepts the entityCutoutCull render type request.
      * Substitutes the render type with entityTranslucentCull if an alpha multiplier is active.
      *
@@ -47,18 +75,34 @@ public class RenderTypeMixin {
     }
 
     /**
-     * Intercepts the entityCutout (no-cull) render type request.
+     * Intercepts the entityCutout (no-cull) render type request (both single-arg and two-arg overloads).
      * Substitutes the render type with entityTranslucent if an alpha multiplier is active.
-     * Preserves the no-cull geometry property.
+     * Preserves the no-cull geometry and outline properties.
      *
-     * @param location The resource location of the texture.
-     * @param cir      The callback information returnable.
+     * @param location       The resource location of the texture.
+     * @param affectsOutline Whether the render type affects entity outlines.
+     * @param cir            The callback information returnable.
      */
-    @Inject(method = "entityCutout(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;", at = @At("HEAD"), cancellable = true)
-    private static void enchantment_core$upgradeEntityCutoutNoCull(Identifier location, CallbackInfoReturnable<RenderType> cir) {
+    @Inject(method = "entityCutout(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;", at = @At("HEAD"), cancellable = true)
+    private static void enchantment_core$upgradeEntityCutoutNoCull(Identifier location, boolean affectsOutline, CallbackInfoReturnable<RenderType> cir) {
         if (TransparencyRenderHelper.isAlphaActive()) {
             // Reverts to standard translucent to preserve the No-Cull geometry contract
-            cir.setReturnValue(RenderTypes.entityTranslucent(location));
+            cir.setReturnValue(RenderTypes.entityTranslucent(location, affectsOutline));
+        }
+    }
+
+    /**
+     * Intercepts the entityCutoutZOffset render type request (both single-arg and two-arg overloads).
+     * Substitutes the render type with entityTranslucent if an alpha multiplier is active.
+     *
+     * @param location       The resource location of the texture.
+     * @param affectsOutline Whether the render type affects entity outlines.
+     * @param cir            The callback information returnable.
+     */
+    @Inject(method = "entityCutoutZOffset(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;", at = @At("HEAD"), cancellable = true)
+    private static void enchantment_core$upgradeEntityCutoutZOffset(Identifier location, boolean affectsOutline, CallbackInfoReturnable<RenderType> cir) {
+        if (TransparencyRenderHelper.isAlphaActive()) {
+            cir.setReturnValue(RenderTypes.entityTranslucent(location, affectsOutline));
         }
     }
 }

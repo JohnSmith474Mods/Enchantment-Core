@@ -86,7 +86,7 @@ public final class ConfigurableClampedValue implements LevelBasedValue {
      */
     @Override
     public float calculate(int level) {
-        return Mth.clamp(this.value.calculate(level), this.minListener.get(), this.maxListener.get());
+        return Math.clamp(this.value.calculate(level), this.minListener.get(), this.maxListener.get());
     }
 
     /**

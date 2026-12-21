@@ -39,7 +39,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -365,7 +365,7 @@ public final class SpellFieldEditorViewport {
 
     private void orbitByDegrees(float dYawDeg, float dPitchDeg) {
         this.yaw += (float) Math.toRadians(dYawDeg);
-        this.pitch = Mth.clamp(this.pitch + (float) Math.toRadians(dPitchDeg),
+        this.pitch = Math.clamp(this.pitch + (float) Math.toRadians(dPitchDeg),
                 (float) Math.toRadians(-89.0), (float) Math.toRadians(89.0));
     }
 
@@ -379,7 +379,7 @@ public final class SpellFieldEditorViewport {
 
     private boolean stepPreviewLevel(int delta) {
         int cap = Math.max(this.maxPreviewLevel, 10);
-        int next = Mth.clamp(this.previewLevel + delta, 1, cap);
+        int next = Math.clamp(this.previewLevel + delta, 1, cap);
         if (next != this.previewLevel) {
             this.previewLevel = next;
             if (this.onLevelChanged != null) {
@@ -431,11 +431,11 @@ public final class SpellFieldEditorViewport {
             return "Camera tilted down, pitch " + Math.round(Math.toDegrees(this.pitch)) + " degrees";
         }
         if (DesignerShortcuts.matchesRespectingTextInput(Config.KEY_VIEWPORT_ZOOM_IN, event, textInputFocused)) {
-            this.userZoom = Mth.clamp(this.userZoom * 1.15F, 0.35F, 5.0F);
+            this.userZoom = Math.clamp(this.userZoom * 1.15F, 0.35F, 5.0F);
             return String.format(Locale.ROOT, "Zoomed in to %.1fx", this.userZoom);
         }
         if (DesignerShortcuts.matchesRespectingTextInput(Config.KEY_VIEWPORT_ZOOM_OUT, event, textInputFocused)) {
-            this.userZoom = Mth.clamp(this.userZoom / 1.15F, 0.35F, 5.0F);
+            this.userZoom = Math.clamp(this.userZoom / 1.15F, 0.35F, 5.0F);
             return String.format(Locale.ROOT, "Zoomed out to %.1fx", this.userZoom);
         }
         if (DesignerShortcuts.matchesRespectingTextInput(Config.KEY_VIEWPORT_RESET_CAMERA, event, textInputFocused)) {
@@ -478,7 +478,7 @@ public final class SpellFieldEditorViewport {
             return false;
         }
         int total = 1 + this.hudButtons.size();
-        this.focusedTargetIndex = Mth.clamp(this.focusedTargetIndex, 0, Math.max(0, total - 1));
+        this.focusedTargetIndex = Math.clamp(this.focusedTargetIndex, 0, Math.max(0, total - 1));
         int key = event.key();
 
         if (this.focusedTargetIndex == 0) {
@@ -504,12 +504,12 @@ public final class SpellFieldEditorViewport {
                 return true;
             }
             if (key == InputConstants.KEY_EQUALS) {
-                this.userZoom = Mth.clamp(this.userZoom * 1.15F, 0.35F, 5.0F);
+                this.userZoom = Math.clamp(this.userZoom * 1.15F, 0.35F, 5.0F);
                 notifyNarrationChanged();
                 return true;
             }
             if (key == InputConstants.KEY_MINUS) {
-                this.userZoom = Mth.clamp(this.userZoom / 1.15F, 0.35F, 5.0F);
+                this.userZoom = Math.clamp(this.userZoom / 1.15F, 0.35F, 5.0F);
                 notifyNarrationChanged();
                 return true;
             }
@@ -579,7 +579,7 @@ public final class SpellFieldEditorViewport {
             return;
         }
         int total = 1 + this.hudButtons.size();
-        int idx = Mth.clamp(this.focusedTargetIndex, 0, Math.max(0, total - 1));
+        int idx = Math.clamp(this.focusedTargetIndex, 0, Math.max(0, total - 1));
         if (idx == 0) {
             String title = String.format(Locale.ROOT,
                     "3D Spell Field Viewport, yaw %d degrees, pitch %d degrees, zoom %.1fx, level %d of %d, %s space",
@@ -794,8 +794,8 @@ public final class SpellFieldEditorViewport {
             }
             if (!this.activeDrag.liveReadout.isEmpty()) {
                 int rw = this.font.width(this.activeDrag.liveReadout) + 10;
-                int rx = Mth.clamp(mouseX + 12, vx + 4, vx + vw - rw - 4);
-                int ry = Mth.clamp(mouseY - 18, canvasTop + 4, canvasBottom - 16);
+                int rx = Math.clamp(mouseX + 12, vx + 4, vx + vw - rw - 4);
+                int ry = Math.clamp(mouseY - 18, canvasTop + 4, canvasBottom - 16);
                 gui.fill(rx, ry, rx + rw, ry + 14, 0xE8101420);
                 DesignerTheme.drawBorder(gui, rx, ry, rw, 14, 0xFF77BBFF);
                 gui.text(this.font, this.activeDrag.liveReadout, rx + 5, ry + 3, 0xFFFFFF88, true);
@@ -1035,7 +1035,7 @@ public final class SpellFieldEditorViewport {
 
     private void setCasterAngles(float yawDeg, float pitchDeg) {
         this.casterYawDeg = wrapDegrees(yawDeg);
-        this.casterPitchDeg = Mth.clamp(pitchDeg, -90.0F, 90.0F);
+        this.casterPitchDeg = Math.clamp(pitchDeg, -90.0F, 90.0F);
     }
 
     private int addHudBtn(int x, int y, int w, int h, String label, String tip, boolean active, Runnable onClick) {
@@ -1434,7 +1434,7 @@ public final class SpellFieldEditorViewport {
         }
         if (this.orbiting && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             this.yaw += (float) (dx * 0.012);
-            this.pitch = Mth.clamp(this.pitch + (float) (dy * 0.012), (float) Math.toRadians(-89.0), (float) Math.toRadians(89.0));
+            this.pitch = Math.clamp(this.pitch + (float) (dy * 0.012), (float) Math.toRadians(-89.0), (float) Math.toRadians(89.0));
             return true;
         }
         return false;
@@ -1464,7 +1464,7 @@ public final class SpellFieldEditorViewport {
 
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!isMouseOver(mouseX, mouseY)) return false;
-        this.userZoom = Mth.clamp(this.userZoom * (scrollY > 0 ? 1.12F : 0.89F), 0.35F, 5.0F);
+        this.userZoom = Math.clamp(this.userZoom * (scrollY > 0 ? 1.12F : 0.89F), 0.35F, 5.0F);
         return true;
     }
 
@@ -1554,7 +1554,7 @@ public final class SpellFieldEditorViewport {
 
         float[] rawAngles = anglesFromDir(rotatedDir, drag.startYawDeg);
         float snappedYaw = wrapDegrees((float) (Math.round(rawAngles[0] / degSnap) * degSnap));
-        float snappedPitch = Mth.clamp((float) (Math.round(rawAngles[1] / degSnap) * degSnap), -90.0F, 90.0F);
+        float snappedPitch = Math.clamp((float) (Math.round(rawAngles[1] / degSnap) * degSnap), -90.0F, 90.0F);
         if (Math.abs(snappedYaw) < 1e-3F) snappedYaw = 0.0F;
         if (Math.abs(snappedPitch) < 1e-3F) snappedPitch = 0.0F;
 
@@ -1797,11 +1797,11 @@ public final class SpellFieldEditorViewport {
 
     private static float[] anglesFromDir(Vec3 dir, float fallbackYawDeg) {
         Vec3 n = dir.lengthSqr() > 1e-6 ? dir.normalize() : new Vec3(0, 0, 1);
-        float pitchDeg = (float) Math.toDegrees(-Math.asin(Mth.clamp(n.y, -1.0, 1.0)));
+        float pitchDeg = (float) Math.toDegrees(-Math.asin(Math.clamp(n.y, -1.0, 1.0)));
         float yawDeg = (Math.abs(n.x) < 1e-5 && Math.abs(n.z) < 1e-5)
                 ? fallbackYawDeg
                 : (float) Math.toDegrees(Math.atan2(-n.x, n.z));
-        return new float[]{wrapDegrees(yawDeg), Mth.clamp(pitchDeg, -90.0F, 90.0F)};
+        return new float[]{wrapDegrees(yawDeg), Math.clamp(pitchDeg, -90.0F, 90.0F)};
     }
 
     private static float wrapDegrees(float deg) {
@@ -2114,7 +2114,7 @@ public final class SpellFieldEditorViewport {
                             int r = (int) Mth.lerp(s, lr, hr);
                             int g = (int) Mth.lerp(s, lg, hg);
                             int b = (int) Mth.lerp(s, lb, hb);
-                            int a = Mth.clamp((int) Mth.lerp(s, Math.max(90, la), Math.max(180, ha)), 40, 255);
+                            int a = Math.clamp((int) Mth.lerp(s, Math.max(90, la), Math.max(180, ha)), 40, 255);
                             int col = (a << 24) | (r << 16) | (g << 8) | b;
                             int radius = Math.max(1, Math.round(1.0F + s * 2.2F));
                             points.add(new ProjectedPoint(sp.sx, sp.sy, sp.depth, radius, col));
@@ -2200,12 +2200,12 @@ public final class SpellFieldEditorViewport {
             Identifier texId = vis.texture().get();
             boolean exists = Minecraft.getInstance().getResourceManager().getResource(texId).isPresent();
             ScreenPt anchorPt = proj.project(new Vec3(0, scale * 0.5, 0));
-            int spritePx = Mth.clamp(Math.round(scale * proj.pixelsPerBlock), 14, Math.min(vw, vh) / 2);
+            int spritePx = Math.clamp(Math.round(scale * proj.pixelsPerBlock), 14, Math.min(vw, vh) / 2);
             if (exists) {
                 int frames = Math.max(1, vis.frameCount());
                 int tpf = Math.max(1, vis.ticksPerFrame());
                 int frame = (ticks / tpf) % frames;
-                gui.blit(RenderPipelines.GUI_TEXTURED, texId,
+                gui.blit(GuiPipeline.TEXTURED, texId,
                         Math.round(anchorPt.sx - spritePx / 2.0F), Math.round(anchorPt.sy - spritePx / 2.0F),
                         0.0F, (float) (frame * 16), spritePx, spritePx, 16, 16, 16, 16 * frames, tintArgb);
             } else {
@@ -2274,7 +2274,7 @@ public final class SpellFieldEditorViewport {
     }
 
     private static Vec3 clampToBox(Vec3 p, AABB box) {
-        return new Vec3(Mth.clamp(p.x, box.minX, box.maxX), Mth.clamp(p.y, box.minY, box.maxY), Mth.clamp(p.z, box.minZ, box.maxZ));
+        return new Vec3(Math.clamp(p.x, box.minX, box.maxX), Math.clamp(p.y, box.minY, box.maxY), Math.clamp(p.z, box.minZ, box.maxZ));
     }
 
     private void drawBoxWireframe(GuiGraphicsExtractor g, Projection proj, AABB b, float thickness, int color) {

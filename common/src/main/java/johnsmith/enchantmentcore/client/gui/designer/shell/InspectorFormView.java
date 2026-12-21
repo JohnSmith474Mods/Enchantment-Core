@@ -702,7 +702,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
         BoundEditBox textBox = isTextMode
                 ? createBoundEditBox(fieldId, labelStr, Integer.toString(currentValue), Integer.toString(hardMin), 16, str -> {
             try {
-                int parsed = Mth.clamp(Integer.parseInt(str.trim()), hardMin, hardMax);
+                int parsed = Math.clamp(Integer.parseInt(str.trim()), hardMin, hardMax);
                 this.liveIntCache.put(fieldId, parsed);
                 if (onChanged != null) onChanged.accept(parsed);
             } catch (NumberFormatException ignored) {
@@ -719,19 +719,19 @@ public final class InspectorFormView implements InspectorFormBuilder {
             InspectorFormView.this.ctx.navigateToPath(InspectorFormView.this.ctx.nodePath());
         };
         Runnable decAction = () -> {
-            int next = Mth.clamp(InspectorFormView.this.liveIntCache.getOrDefault(fieldId, currentValue) - 1, hardMin, hardMax);
+            int next = Math.clamp(InspectorFormView.this.liveIntCache.getOrDefault(fieldId, currentValue) - 1, hardMin, hardMax);
             InspectorFormView.this.liveIntCache.put(fieldId, next);
             if (textBox != null) textBox.box.setValue(Integer.toString(next));
             if (onChanged != null) onChanged.accept(next);
         };
         Runnable incAction = () -> {
-            int next = Mth.clamp(InspectorFormView.this.liveIntCache.getOrDefault(fieldId, currentValue) + 1, hardMin, hardMax);
+            int next = Math.clamp(InspectorFormView.this.liveIntCache.getOrDefault(fieldId, currentValue) + 1, hardMin, hardMax);
             InspectorFormView.this.liveIntCache.put(fieldId, next);
             if (textBox != null) textBox.box.setValue(Integer.toString(next));
             if (onChanged != null) onChanged.accept(next);
         };
         IntConsumer sliderApply = newVal -> {
-            int clamped = Mth.clamp(newVal, hardMin, hardMax);
+            int clamped = Math.clamp(newVal, hardMin, hardMax);
             InspectorFormView.this.liveIntCache.put(fieldId, clamped);
             if (onChanged != null) onChanged.accept(clamped);
         };
@@ -777,7 +777,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
                     renderBoundBox(textBox, gui, midX, ry, midW, mx, my, pt);
                 } else {
                     double norm = sliderMax > sliderMin
-                            ? Mth.clamp((double) (curVal - sliderMin) / (sliderMax - sliderMin), 0.0, 1.0)
+                            ? Math.clamp((double) (curVal - sliderMin) / (sliderMax - sliderMin), 0.0, 1.0)
                             : 0.0;
                     boolean sHover = isInsideBody(mx, my) && DesignerTheme.hitTest(mx, my, midX, ry, midW, ROW_H);
                     boolean sDrag = fieldId.equals(InspectorFormView.this.activeSliderId);
@@ -879,7 +879,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
                 applied -> {
                     bound.box.setValue(applied);
                     try {
-                        double v = Mth.clamp(Double.parseDouble(applied.trim()), min, max);
+                        double v = Math.clamp(Double.parseDouble(applied.trim()), min, max);
                         bound.hasError = false;
                         if (onChanged != null) onChanged.accept(v);
                         InspectorFormView.this.ctx.commit("Edit " + labelStr);
@@ -1447,7 +1447,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
         String labelStr = label != null ? label.getString() : sliderId;
         String tipStr = tooltip != null ? tooltip.getString() : "";
         int clampedMax = Math.max(min, max);
-        IntSupplier curValSupplier = () -> Mth.clamp(currentSupplier.get(), min, clampedMax);
+        IntSupplier curValSupplier = () -> Math.clamp(currentSupplier.get(), min, clampedMax);
         this.entries.add(new FormEntry() {
             @Override
             public int measureHeight(Font f, int cw) {
@@ -2003,7 +2003,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
         int viewportH = Math.max(1, this.bodyBottom - this.bodyTop);
         int maxScroll = Math.max(0, this.lastContentHeight - viewportH);
         if (maxScroll <= 0) return false;
-        this.scrollOffset = Mth.clamp(this.scrollOffset - (int) Math.signum(scrollY) * 20, 0, maxScroll);
+        this.scrollOffset = Math.clamp(this.scrollOffset - (int) Math.signum(scrollY) * 20, 0, maxScroll);
         return true;
     }
 
@@ -2034,10 +2034,10 @@ public final class InspectorFormView implements InspectorFormBuilder {
             int next = cur;
             boolean handled = false;
             if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_DOWN) {
-                next = Mth.clamp(cur - step, sb.hardMin(), sb.hardMax());
+                next = Math.clamp(cur - step, sb.hardMin(), sb.hardMax());
                 handled = true;
             } else if (key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_UP) {
-                next = Mth.clamp(cur + step, sb.hardMin(), sb.hardMax());
+                next = Math.clamp(cur + step, sb.hardMin(), sb.hardMax());
                 handled = true;
             } else if (key == InputConstants.KEY_HOME) {
                 next = sb.min();
@@ -2071,7 +2071,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
             int maxScroll = Math.max(0, this.lastContentHeight - viewportH);
             if (maxScroll > 0) {
                 int delta = (key == InputConstants.KEY_PAGEDOWN ? 1 : -1) * Math.max(40, viewportH - 24);
-                this.scrollOffset = Mth.clamp(this.scrollOffset + delta, 0, maxScroll);
+                this.scrollOffset = Math.clamp(this.scrollOffset + delta, 0, maxScroll);
                 return true;
             }
         }
@@ -2155,7 +2155,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
     }
 
     private void applySliderPosition(SliderBinding sb, double mouseX) {
-        double ratio = Mth.clamp((mouseX - sb.x()) / Math.max(1.0, sb.w()), 0.0, 1.0);
+        double ratio = Math.clamp((mouseX - sb.x()) / Math.max(1.0, sb.w()), 0.0, 1.0);
         int val = sb.min() + (int) Math.round(ratio * (sb.max() - sb.min()));
         if (sb.onChanged() != null) {
             sb.onChanged().accept(val);
@@ -2203,11 +2203,15 @@ public final class InspectorFormView implements InspectorFormBuilder {
         bound.visibleThisFrame = true;
         bound.box.setPosition(bx, by);
         bound.box.setWidth(bw);
-        bound.box.extractRenderState(gui, mx, my, pt);
+        if (mx < 0) {
+            gui.extractWithoutMouse(() -> bound.box.extractRenderState(gui));
+        } else {
+            bound.box.extractRenderState(gui);
+        }
     }
 
     private int computeLabelWidth(int cw) {
-        return Mth.clamp((int) (cw * 0.36F), 76, 150);
+        return Math.clamp((int) (cw * 0.36F), 76, 150);
     }
 
     private void drawRowLabel(GuiGraphicsExtractor gui, Font f, int rx, int ry, int labelW,
@@ -2259,7 +2263,7 @@ public final class InspectorFormView implements InspectorFormBuilder {
     private void clampScroll() {
         int viewportH = Math.max(1, this.bodyBottom - this.bodyTop);
         int maxScroll = Math.max(0, this.lastContentHeight - viewportH);
-        this.scrollOffset = Mth.clamp(this.scrollOffset, 0, maxScroll);
+        this.scrollOffset = Math.clamp(this.scrollOffset, 0, maxScroll);
     }
 
     // -------------------------------------------------------------------------

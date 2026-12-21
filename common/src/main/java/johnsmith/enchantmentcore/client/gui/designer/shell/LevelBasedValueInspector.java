@@ -181,7 +181,7 @@ public final class LevelBasedValueInspector {
                 double min = getDouble(obj, "min", 0.0);
                 double max = getDouble(obj, "max", 1.0);
                 double v = evaluateDepth(obj.get("value"), level, depth + 1);
-                yield Mth.clamp(v, Math.min(min, max), Math.max(min, max));
+                yield Math.clamp(v, Math.min(min, max), Math.max(min, max));
             }
             case "minecraft:fraction" -> {
                 double num = evaluateDepth(obj.get("numerator"), level, depth + 1);

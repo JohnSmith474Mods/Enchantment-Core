@@ -151,7 +151,7 @@ public final class DesignerOverlays {
             this.footerLabel = footerLabel;
             this.onFooterClick = onFooterClick;
 
-            int clampedX = Mth.clamp(anchorX, 8, Math.max(8, screenWidth - this.width - 8));
+            int clampedX = Math.clamp(anchorX, 8, Math.max(8, screenWidth - this.width - 8));
             int belowY = anchorY + anchorHeight + 2;
             int spaceBelow = screenHeight - belowY - 8;
             int spaceAbove = anchorY - 8;
@@ -248,7 +248,7 @@ public final class DesignerOverlays {
             this.listHeight = Math.min(contentH, maxListH);
             this.footerY = this.listTop + this.listHeight + 2;
             this.computedHeight = topPad + this.listHeight + footerH;
-            this.scrollOffset = Mth.clamp(this.scrollOffset, 0, Math.max(0, contentH - this.listHeight));
+            this.scrollOffset = Math.clamp(this.scrollOffset, 0, Math.max(0, contentH - this.listHeight));
         }
 
         private int totalContentHeight() {
@@ -271,7 +271,7 @@ public final class DesignerOverlays {
             } else if (rowTop + rowH > this.scrollOffset + this.listHeight) {
                 this.scrollOffset = rowTop + rowH - this.listHeight;
             }
-            this.scrollOffset = Mth.clamp(this.scrollOffset, 0, Math.max(0, totalContentHeight() - this.listHeight));
+            this.scrollOffset = Math.clamp(this.scrollOffset, 0, Math.max(0, totalContentHeight() - this.listHeight));
         }
 
         private void moveSelection(int delta) {
@@ -308,7 +308,7 @@ public final class DesignerOverlays {
             DesignerTheme.drawPanel(gui, this.x, this.y, this.width, this.computedHeight, DesignerTheme.POPUP_BG);
 
             if (this.searchBox != null) {
-                this.searchBox.extractRenderState(gui, mouseX, mouseY, partialTick);
+                this.searchBox.extractRenderState(gui);
             }
 
             gui.enableScissor(this.x + 2, this.listTop, this.x + this.width - 2, this.listTop + this.listHeight);
@@ -426,7 +426,7 @@ public final class DesignerOverlays {
         public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
             if (DesignerTheme.hitTest(mouseX, mouseY, this.x, this.y, this.width, this.computedHeight)) {
                 int maxScroll = Math.max(0, totalContentHeight() - this.listHeight);
-                this.scrollOffset = Mth.clamp(this.scrollOffset - (int) Math.signum(scrollY) * ROW_H, 0, maxScroll);
+                this.scrollOffset = Math.clamp(this.scrollOffset - (int) Math.signum(scrollY) * ROW_H, 0, maxScroll);
                 return true;
             }
             return false;
@@ -575,7 +575,7 @@ public final class DesignerOverlays {
                                     EnumSet<EquipmentSlotGroup> slots, Runnable onChanged, Runnable onClose) {
             this.width = Math.max(190, Math.min(width, 280));
             this.height = this.allSlots.length * ROW_H + 10;
-            this.x = Mth.clamp(anchorX, 8, Math.max(8, screenW - this.width - 8));
+            this.x = Math.clamp(anchorX, 8, Math.max(8, screenW - this.width - 8));
             int below = anchorY + anchorH + 2;
             this.y = (below + this.height <= screenH - 8) ? below : Math.max(8, anchorY - this.height - 2);
             this.slots = slots;
@@ -688,7 +688,7 @@ public final class DesignerOverlays {
 
         @Override
         public void updateNarration(NarrationElementOutput output) {
-            EquipmentSlotGroup g = this.allSlots[Mth.clamp(this.focusedIndex, 0, this.allSlots.length - 1)];
+            EquipmentSlotGroup g = this.allSlots[Math.clamp(this.focusedIndex, 0, this.allSlots.length - 1)];
             boolean checked = this.slots.contains(g);
             output.add(NarratedElementType.TITLE, Component.literal(
                     "Equipment slot " + g.getSerializedName() + ", " + (checked ? "checked" : "unchecked") + ", checkbox"));
@@ -741,12 +741,12 @@ public final class DesignerOverlays {
                 }
             }
             this.height = h;
-            this.x = Mth.clamp(anchorRightX - width, 8, Math.max(8, screenW - width - 8));
+            this.x = Math.clamp(anchorRightX - width, 8, Math.max(8, screenW - width - 8));
             int preferredY = anchorBottomY + 2;
             if (preferredY + this.height > screenH - 8) {
                 preferredY = anchorBottomY - 20 - this.height - 2;
             }
-            this.y = Mth.clamp(preferredY, 8, Math.max(8, screenH - this.height - 8));
+            this.y = Math.clamp(preferredY, 8, Math.max(8, screenH - this.height - 8));
         }
 
         @Override
@@ -1135,7 +1135,7 @@ public final class DesignerOverlays {
             gui.text(font, "Create New Enchantment", this.x + 12, this.y + 9, DesignerTheme.SECTION_HEADER_TEXT, true);
 
             gui.text(font, "Registry Identifier (namespace:path)", this.x + 14, this.y + 34, DesignerTheme.LABEL_PRIMARY, false);
-            this.idBox.extractRenderState(gui, mouseX, mouseY, partialTick);
+            this.idBox.extractRenderState(gui);
 
             Identifier validId = parsedId();
             if (validId == null) {
@@ -1416,7 +1416,7 @@ public final class DesignerOverlays {
                 this.scrollIndex = this.selectedIndex - MAX_VISIBLE_ROWS + 1;
             }
             int maxScroll = Math.max(0, this.filtered.size() - MAX_VISIBLE_ROWS);
-            this.scrollIndex = Mth.clamp(this.scrollIndex, 0, maxScroll);
+            this.scrollIndex = Math.clamp(this.scrollIndex, 0, maxScroll);
         }
 
         @Override
@@ -1496,7 +1496,7 @@ public final class DesignerOverlays {
             if (!this.filtered.isEmpty() && DesignerTheme.hitTest(mouseX, mouseY, this.anchorX, this.popupY, this.width, this.popupH)) {
                 int maxScroll = Math.max(0, this.filtered.size() - MAX_VISIBLE_ROWS);
                 if (maxScroll > 0) {
-                    this.scrollIndex = Mth.clamp(this.scrollIndex - (int) Math.signum(scrollY), 0, maxScroll);
+                    this.scrollIndex = Math.clamp(this.scrollIndex - (int) Math.signum(scrollY), 0, maxScroll);
                     return true;
                 }
             }
@@ -1716,7 +1716,7 @@ public final class DesignerOverlays {
             gui.text(font, Component.literal(DesignerTheme.trimToWidthBold(font, this.title, this.modalW - 24)).withStyle(ChatFormatting.BOLD),
                     this.x + 12, this.y + 8, DesignerTheme.SECTION_HEADER_TEXT, true);
 
-            this.inputBox.extractRenderState(gui, mouseX, mouseY, partialTick);
+            this.inputBox.extractRenderState(gui);
 
             if (this.hasToggle) {
                 int ty = this.y + 56;
@@ -1818,7 +1818,7 @@ public final class DesignerOverlays {
             if (this.sugH > 0 && !this.filteredSuggestions.isEmpty()
                     && DesignerTheme.hitTest(mouseX, mouseY, this.x + 12, this.sugY, this.modalW - 24, this.sugH)) {
                 int maxScroll = Math.max(0, this.filteredSuggestions.size() - MAX_SUG_ROWS);
-                this.sugScroll = Mth.clamp(this.sugScroll - (int) Math.signum(scrollY), 0, maxScroll);
+                this.sugScroll = Math.clamp(this.sugScroll - (int) Math.signum(scrollY), 0, maxScroll);
                 return true;
             }
             return true;
@@ -2064,10 +2064,10 @@ public final class DesignerOverlays {
             this.focusSlot = slot;
             this.addBox.setFocused(slot == SLOT_ADD_BOX);
             if (slot == SLOT_ITEMS && !this.items.isEmpty()) {
-                this.selectedItemIdx = Mth.clamp(this.selectedItemIdx, 0, this.items.size() - 1);
+                this.selectedItemIdx = Math.clamp(this.selectedItemIdx, 0, this.items.size() - 1);
                 ensureItemVisible();
             } else if (slot == SLOT_SUGGESTIONS && !this.filteredSuggestions.isEmpty()) {
-                this.selectedSugIdx = Mth.clamp(this.selectedSugIdx, 0, this.filteredSuggestions.size() - 1);
+                this.selectedSugIdx = Math.clamp(this.selectedSugIdx, 0, this.filteredSuggestions.size() - 1);
                 ensureSugVisible();
             }
             notifyNarration();
@@ -2085,14 +2085,14 @@ public final class DesignerOverlays {
             if (this.items.isEmpty()) return;
             if (this.selectedItemIdx < this.listScroll) this.listScroll = this.selectedItemIdx;
             else if (this.selectedItemIdx >= this.listScroll + MAX_LIST_ROWS) this.listScroll = this.selectedItemIdx - MAX_LIST_ROWS + 1;
-            this.listScroll = Mth.clamp(this.listScroll, 0, Math.max(0, this.items.size() - MAX_LIST_ROWS));
+            this.listScroll = Math.clamp(this.listScroll, 0, Math.max(0, this.items.size() - MAX_LIST_ROWS));
         }
 
         private void ensureSugVisible() {
             if (this.filteredSuggestions.isEmpty()) return;
             if (this.selectedSugIdx < this.sugScroll) this.sugScroll = this.selectedSugIdx;
             else if (this.selectedSugIdx >= this.sugScroll + MAX_SUG_ROWS) this.sugScroll = this.selectedSugIdx - MAX_SUG_ROWS + 1;
-            this.sugScroll = Mth.clamp(this.sugScroll, 0, Math.max(0, this.filteredSuggestions.size() - MAX_SUG_ROWS));
+            this.sugScroll = Math.clamp(this.sugScroll, 0, Math.max(0, this.filteredSuggestions.size() - MAX_SUG_ROWS));
         }
 
         private void refilterSuggestions(String query) {
@@ -2147,7 +2147,7 @@ public final class DesignerOverlays {
                 gui.centeredText(font, "(Empty list — add items below)", lx + lw / 2, this.listY + this.listH / 2 - 4, DesignerTheme.LABEL_MUTED);
             } else {
                 int maxScroll = Math.max(0, this.items.size() - MAX_LIST_ROWS);
-                this.listScroll = Mth.clamp(this.listScroll, 0, maxScroll);
+                this.listScroll = Math.clamp(this.listScroll, 0, maxScroll);
                 int visible = Math.min(MAX_LIST_ROWS, this.items.size());
                 for (int i = 0; i < visible; i++) {
                     int idx = this.listScroll + i;
@@ -2180,7 +2180,7 @@ public final class DesignerOverlays {
             }
 
             // Add input + [+ Add] button
-            this.addBox.extractRenderState(gui, mouseX, mouseY, partialTick);
+            this.addBox.extractRenderState(gui);
             int addBtnX = this.x + this.modalW - 12 - 40;
             boolean addHover = DesignerTheme.hitTest(mouseX, mouseY, addBtnX, this.addY, 40, 20);
             DesignerTheme.drawVanillaButton(gui, addBtnX, this.addY, 40, 20, true, addHover || this.focusSlot == SLOT_ADD_BTN);
@@ -2320,12 +2320,12 @@ public final class DesignerOverlays {
             int lw = this.modalW - 24;
             if (DesignerTheme.hitTest(mouseX, mouseY, lx, this.listY, lw, this.listH)) {
                 int maxScroll = Math.max(0, this.items.size() - MAX_LIST_ROWS);
-                this.listScroll = Mth.clamp(this.listScroll - (int) Math.signum(scrollY), 0, maxScroll);
+                this.listScroll = Math.clamp(this.listScroll - (int) Math.signum(scrollY), 0, maxScroll);
                 return true;
             }
             if (this.sugH > 0 && DesignerTheme.hitTest(mouseX, mouseY, lx, this.sugY, lw, this.sugH)) {
                 int maxScroll = Math.max(0, this.filteredSuggestions.size() - MAX_SUG_ROWS);
-                this.sugScroll = Mth.clamp(this.sugScroll - (int) Math.signum(scrollY), 0, maxScroll);
+                this.sugScroll = Math.clamp(this.sugScroll - (int) Math.signum(scrollY), 0, maxScroll);
                 return true;
             }
             return true;
@@ -2480,7 +2480,7 @@ public final class DesignerOverlays {
             switch (this.focusSlot) {
                 case SLOT_ITEMS -> {
                     if (!this.items.isEmpty()) {
-                        int idx = Mth.clamp(this.selectedItemIdx, 0, this.items.size() - 1);
+                        int idx = Math.clamp(this.selectedItemIdx, 0, this.items.size() - 1);
                         output.add(NarratedElementType.TITLE, Component.literal(
                                 "List item: " + this.items.get(idx)));
                         output.add(NarratedElementType.POSITION, Component.literal(
@@ -2500,7 +2500,7 @@ public final class DesignerOverlays {
                 }
                 case SLOT_SUGGESTIONS -> {
                     if (!this.filteredSuggestions.isEmpty()) {
-                        int idx = Mth.clamp(this.selectedSugIdx, 0, this.filteredSuggestions.size() - 1);
+                        int idx = Math.clamp(this.selectedSugIdx, 0, this.filteredSuggestions.size() - 1);
                         output.add(NarratedElementType.TITLE, Component.literal(
                                 "Add suggestion: " + this.filteredSuggestions.get(idx).value()));
                         output.add(NarratedElementType.POSITION, Component.literal(
@@ -2632,7 +2632,7 @@ public final class DesignerOverlays {
             gui.text(font, Component.literal(DesignerTheme.trimToWidthBold(font, this.title, this.modalW - 24)).withStyle(ChatFormatting.BOLD),
                     this.x + 12, this.y + 8, DesignerTheme.SECTION_HEADER_TEXT, true);
 
-            this.codeArea.extractRenderState(gui, mouseX, mouseY, partialTick);
+            this.codeArea.extractRenderState(gui);
 
             int statusY = this.y + this.modalH - 44;
             String msg = this.currentError != null ? "⚠ " + this.currentError : "✔ Valid JSON";

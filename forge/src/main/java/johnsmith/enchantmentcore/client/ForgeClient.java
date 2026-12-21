@@ -1,13 +1,17 @@
 package johnsmith.enchantmentcore.client;
 
-import johnsmith.enchantmentcore.api.registry.EnchantmentCoreEntities;
+import johnsmith.enchantmentcore.Constants;
+import johnsmith.enchantmentcore.api.enchantment.spellfield.entity.SpellFieldAnchorEntity;
 import johnsmith.enchantmentcore.client.render.SpellFieldAnchorRenderer;
 
-import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.RegisterEvent;
 
 public class ForgeClient {
 
@@ -20,7 +24,7 @@ public class ForgeClient {
     public static void initialize(FMLJavaModLoadingContext context, BusGroup busGroup) {
         // Explicitly bind client events to their localized and static buses
         FMLClientSetupEvent.getBus(busGroup).addListener(ForgeClient::onClientSetup);
-        EntityRenderersEvent.RegisterRenderers.BUS.addListener(ForgeClient::registerRenderers);
+        RegisterEvent.getBus(busGroup).addListener(ForgeClient::registerRenderers);
         TickEvent.ClientTickEvent.Post.BUS.addListener(ForgeClient::onClientTick);
     }
 
@@ -28,8 +32,12 @@ public class ForgeClient {
         event.enqueueWork(CommonClient::initialize);
     }
 
-    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EnchantmentCoreEntities.SPELL_FIELD_ANCHOR, SpellFieldAnchorRenderer::new);
+    private static void registerRenderers(RegisterEvent event) {
+        event.register(
+                ClientRegistries.ENTITY_RENDERER,
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "spell_field_anchor"),
+                () -> (EntityRendererProvider<SpellFieldAnchorEntity>) SpellFieldAnchorRenderer::new
+        );
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent.Post event) {

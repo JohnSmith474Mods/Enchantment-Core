@@ -288,9 +288,9 @@ public final class EnchantmentDraftState {
             }
         }
 
-        this.weight = Mth.clamp(getInt(json, "weight", 5), 1, 1024);
-        this.maxLevel = Mth.clamp(getInt(json, "max_level", 3), 1, 255);
-        this.anvilCost = Mth.clamp(getInt(json, "anvil_cost", 4), 0, 1024);
+        this.weight = Math.clamp(getInt(json, "weight", 5), 1, 1024);
+        this.maxLevel = Math.clamp(getInt(json, "max_level", 3), 1, 255);
+        this.anvilCost = Math.clamp(getInt(json, "anvil_cost", 4), 0, 1024);
 
         if (json.has("min_cost") && json.get("min_cost").isJsonObject()) {
             JsonObject c = json.getAsJsonObject("min_cost");
@@ -431,8 +431,8 @@ public final class EnchantmentDraftState {
             }
         }
 
-        root.addProperty("weight", Mth.clamp(this.weight, 1, 1024));
-        root.addProperty("max_level", Mth.clamp(this.maxLevel, 1, 255));
+        root.addProperty("weight", Math.clamp(this.weight, 1, 1024));
+        root.addProperty("max_level", Math.clamp(this.maxLevel, 1, 255));
 
         JsonObject minC = new JsonObject();
         minC.addProperty("base", this.minCostBase);
@@ -444,7 +444,7 @@ public final class EnchantmentDraftState {
         maxC.addProperty("per_level_above_first", this.maxCostPerLevel);
         root.add("max_cost", maxC);
 
-        root.addProperty("anvil_cost", Mth.clamp(this.anvilCost, 0, 1024));
+        root.addProperty("anvil_cost", Math.clamp(this.anvilCost, 0, 1024));
 
         JsonArray slotsArr = new JsonArray();
         for (EquipmentSlotGroup slot : EquipmentSlotGroup.values()) {

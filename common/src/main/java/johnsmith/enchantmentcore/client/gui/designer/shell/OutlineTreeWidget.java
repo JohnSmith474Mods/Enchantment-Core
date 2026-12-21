@@ -17,10 +17,9 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -287,7 +286,7 @@ public final class OutlineTreeWidget {
         int viewportH = Math.max(1, this.listBottom - this.listTop);
         int totalH = this.visibleRows.size() * ROW_H;
         int maxScroll = Math.max(0, totalH - viewportH);
-        this.scrollOffset = Mth.clamp(this.scrollOffset, 0, maxScroll);
+        this.scrollOffset = Math.clamp(this.scrollOffset, 0, maxScroll);
     }
 
     private void scrollSelectedIntoView() {
@@ -483,7 +482,7 @@ public final class OutlineTreeWidget {
         if (pendingArrowX >= 0) {
             gui.nextStratum();
             Identifier arrowSprite = pendingArrowHighlighted ? SELECT_HIGHLIGHTED_SPRITE : SELECT_SPRITE;
-            gui.blitSprite(RenderPipelines.GUI_TEXTURED, arrowSprite, pendingArrowX, pendingArrowY, ICON_BOX_SIZE, ICON_BOX_SIZE);
+            gui.blitSprite(GuiPipeline.TEXTURED, arrowSprite, pendingArrowX, pendingArrowY, ICON_BOX_SIZE, ICON_BOX_SIZE);
         }
 
         gui.disableScissor();
@@ -577,7 +576,7 @@ public final class OutlineTreeWidget {
         int viewportH = Math.max(1, this.listBottom - this.listTop);
         int maxScroll = Math.max(0, this.visibleRows.size() * ROW_H - viewportH);
         if (maxScroll <= 0) return false;
-        this.scrollOffset = Mth.clamp(this.scrollOffset - (int) Math.round(scrollY * 18.0), 0, maxScroll);
+        this.scrollOffset = Math.clamp(this.scrollOffset - (int) Math.round(scrollY * 18.0), 0, maxScroll);
         return true;
     }
 

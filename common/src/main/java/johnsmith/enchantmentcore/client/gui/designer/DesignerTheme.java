@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -24,6 +24,8 @@ public final class DesignerTheme {
     // Vanilla Minecraft 26.1 list panel textures (exact Config Overhauled Landing Page parity)
     public static final Identifier MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_list_background.png");
     public static final Identifier INWORLD_MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
+    public static final Identifier INWORLD_HEADER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png");
+    public static final Identifier INWORLD_FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
 
     // Vanilla Minecraft 26.1 widget sprites
     public static final Identifier SPRITE_BUTTON = Identifier.withDefaultNamespace("widget/button");
@@ -99,7 +101,7 @@ public final class DesignerTheme {
     public static void playClickSound() {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.getSoundManager() != null) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         }
     }
 
@@ -129,7 +131,7 @@ public final class DesignerTheme {
     public static void drawVanillaButton(GuiGraphicsExtractor gui, int x, int y, int w, int h, boolean enabled, boolean hovered) {
         if (w <= 0 || h <= 0) return;
         Identifier sprite = !enabled ? SPRITE_BUTTON_DISABLED : (hovered ? SPRITE_BUTTON_HIGHLIGHTED : SPRITE_BUTTON);
-        gui.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h);
+        gui.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h);
     }
 
     /**
@@ -139,7 +141,7 @@ public final class DesignerTheme {
         drawVanillaButton(gui, x, y, ICON_BTN_SIZE, ICON_BTN_SIZE, enabled, hovered);
         int tint = enabled ? 0xFFFFFFFF : 0x70FFFFFF;
         gui.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 iconTexture,
                 x + 2,
                 y + 2,
@@ -171,12 +173,12 @@ public final class DesignerTheme {
             boolean dragging
     ) {
         if (w <= 10 || h <= 0) return;
-        double clamped = Mth.clamp(normalizedValue, 0.0, 1.0);
+        double clamped = Math.clamp(normalizedValue, 0.0, 1.0);
         boolean activeVisual = hovered || dragging;
-        gui.blitSprite(RenderPipelines.GUI_TEXTURED, activeVisual ? SPRITE_SLIDER_HIGHLIGHTED : SPRITE_SLIDER, x, y, w, h);
+        gui.blitSprite(GuiPipeline.TEXTURED, activeVisual ? SPRITE_SLIDER_HIGHLIGHTED : SPRITE_SLIDER, x, y, w, h);
         int handleW = 8;
         int handleX = x + (int) Math.round(clamped * (w - handleW));
-        gui.blitSprite(RenderPipelines.GUI_TEXTURED, activeVisual ? SPRITE_SLIDER_HANDLE_HIGHLIGHTED : SPRITE_SLIDER_HANDLE, handleX, y, handleW, h);
+        gui.blitSprite(GuiPipeline.TEXTURED, activeVisual ? SPRITE_SLIDER_HANDLE_HIGHLIGHTED : SPRITE_SLIDER_HANDLE, handleX, y, handleW, h);
         gui.centeredText(font, trimToWidth(font, label, w - 8), x + w / 2, y + (h - 8) / 2, LABEL_PRIMARY);
     }
 
@@ -236,12 +238,12 @@ public final class DesignerTheme {
         Minecraft mc = Minecraft.getInstance();
         boolean inWorld = mc != null && mc.level != null;
         Identifier listBg = inWorld ? INWORLD_MENU_LIST_BACKGROUND : MENU_LIST_BACKGROUND;
-        Identifier headerSep = inWorld ? Screen.INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
-        Identifier footerSep = inWorld ? Screen.INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
+        Identifier headerSep = inWorld ? INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
+        Identifier footerSep = inWorld ? INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
 
-        gui.blit(RenderPipelines.GUI_TEXTURED, listBg, x, y, (float) (x + width), (float) (y + height), width, height, 32, 32);
-        gui.blit(RenderPipelines.GUI_TEXTURED, headerSep, x, y - 2, 0.0F, 0.0F, width, 2, 32, 2);
-        gui.blit(RenderPipelines.GUI_TEXTURED, footerSep, x, y + height, 0.0F, 0.0F, width, 2, 32, 2);
+        gui.blit(GuiPipeline.TEXTURED, listBg, x, y, (float) (x + width), (float) (y + height), width, height, 32, 32);
+        gui.blit(GuiPipeline.TEXTURED, headerSep, x, y - 2, 0.0F, 0.0F, width, 2, 32, 2);
+        gui.blit(GuiPipeline.TEXTURED, footerSep, x, y + height, 0.0F, 0.0F, width, 2, 32, 2);
     }
 
     /**

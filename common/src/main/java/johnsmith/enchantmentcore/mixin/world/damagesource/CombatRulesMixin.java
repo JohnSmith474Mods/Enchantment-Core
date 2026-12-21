@@ -33,7 +33,7 @@ public class CombatRulesMixin {
         float divisor = Config.BOUNDED_PROTECTION_DENOMINATOR.get();
         divisor = divisor <= maxProtection ? maxProtection * 1.2F : divisor;
 
-        float f = Mth.clamp(protection, 0.0F, maxProtection);
+        float f = Math.clamp(protection, 0.0F, maxProtection);
         float newDamage = damage * (1.0F - f / divisor);
 
         cir.setReturnValue(newDamage);

@@ -644,7 +644,7 @@ public class DynamicDescriptionFormatter {
         int[] currentLength = {0};
         String indent = " ".repeat(nestingDepth);
 
-        root.visit((style, string) -> {
+        root.visitWithoutResult((style, string) -> {
             String[] tokens = string.split("(?<=\\s)|(?=\\s)");
             for (String token : tokens) {
                 if (token.isEmpty()) continue;

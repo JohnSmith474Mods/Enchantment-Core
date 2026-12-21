@@ -166,12 +166,12 @@ public class DescriptionTextArea extends AbstractWidget {
      * by {@code cursorBackOffset} characters (e.g., inside closing {@code '>'}).
      */
     public void applyCompletion(int replaceStart, int replaceEnd, String snippet, int cursorBackOffset) {
-        int start = Mth.clamp(replaceStart, 0, this.text.length());
-        int end = Mth.clamp(replaceEnd, start, this.text.length());
+        int start = Math.clamp(replaceStart, 0, this.text.length());
+        int end = Math.clamp(replaceEnd, start, this.text.length());
         String before = this.text.substring(0, start);
         String after = this.text.substring(end);
         this.text = before + snippet + after;
-        this.cursor = Mth.clamp(start + snippet.length() - Math.max(0, cursorBackOffset), 0, this.text.length());
+        this.cursor = Math.clamp(start + snippet.length() - Math.max(0, cursorBackOffset), 0, this.text.length());
         this.selectionAnchor = this.cursor;
         this.layoutDirty = true;
         this.ensureCursorVisible();
@@ -208,8 +208,8 @@ public class DescriptionTextArea extends AbstractWidget {
      * Selects the character range {@code [start, end)} and scrolls it into view (used when clicking a diagnostic).
      */
     public void selectRange(int start, int end) {
-        int safeStart = Mth.clamp(start, 0, this.text.length());
-        int safeEnd = Mth.clamp(Math.max(safeStart, end), safeStart, this.text.length());
+        int safeStart = Math.clamp(start, 0, this.text.length());
+        int safeEnd = Math.clamp(Math.max(safeStart, end), safeStart, this.text.length());
         this.selectionAnchor = safeStart;
         this.cursor = safeEnd;
         this.ensureCursorVisible();
@@ -236,7 +236,7 @@ public class DescriptionTextArea extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         this.rebuildLayoutIfNeeded();
 
         int x = this.getX();
@@ -447,7 +447,7 @@ public class DescriptionTextArea extends AbstractWidget {
         int viewportHeight = Math.max(1, this.getHeight() - PADDING * 2);
         int contentHeight = this.visualLines.size() * LINE_HEIGHT;
         double maxScroll = Math.max(0.0, contentHeight - viewportHeight);
-        this.scrollOffset = Mth.clamp(this.scrollOffset - scrollY * LINE_HEIGHT * 2.0, 0.0, maxScroll);
+        this.scrollOffset = Math.clamp(this.scrollOffset - scrollY * LINE_HEIGHT * 2.0, 0.0, maxScroll);
         this.updateCaretCoords();
         return true;
     }
@@ -582,8 +582,8 @@ public class DescriptionTextArea extends AbstractWidget {
     }
 
     private void deleteSelectionOrRange(int a, int b) {
-        int start = Mth.clamp(Math.min(a, b), 0, this.text.length());
-        int end = Mth.clamp(Math.max(a, b), start, this.text.length());
+        int start = Math.clamp(Math.min(a, b), 0, this.text.length());
+        int end = Math.clamp(Math.max(a, b), start, this.text.length());
         if (start == end) return;
         this.text = this.text.substring(0, start) + this.text.substring(end);
         this.cursor = start;
@@ -603,7 +603,7 @@ public class DescriptionTextArea extends AbstractWidget {
     }
 
     private void moveCursor(int target, boolean keepSelection) {
-        this.cursor = Mth.clamp(target, 0, this.text.length());
+        this.cursor = Math.clamp(target, 0, this.text.length());
         if (!keepSelection) {
             this.selectionAnchor = this.cursor;
         }
@@ -614,9 +614,9 @@ public class DescriptionTextArea extends AbstractWidget {
     private void moveCursorVertically(int deltaLines, boolean keepSelection) {
         this.rebuildLayoutIfNeeded();
         int lineIdx = this.findVisualLineForCursor();
-        int targetLineIdx = Mth.clamp(lineIdx + deltaLines, 0, this.visualLines.size() - 1);
+        int targetLineIdx = Math.clamp(lineIdx + deltaLines, 0, this.visualLines.size() - 1);
         VisualLine current = this.visualLines.get(lineIdx);
-        int pixelOffset = this.font.width(current.text.substring(0, Mth.clamp(this.cursor - current.start, 0, current.text.length())));
+        int pixelOffset = this.font.width(current.text.substring(0, Math.clamp(this.cursor - current.start, 0, current.text.length())));
 
         VisualLine target = this.visualLines.get(targetLineIdx);
         String prefix = this.font.plainSubstrByWidth(target.text, pixelOffset);
@@ -644,7 +644,7 @@ public class DescriptionTextArea extends AbstractWidget {
         int contentLeft = this.getX() + PADDING;
         int contentTop = this.getY() + PADDING;
         int relY = (int) (mouseY - contentTop + this.scrollOffset);
-        int lineIdx = Mth.clamp(relY / LINE_HEIGHT, 0, Math.max(0, this.visualLines.size() - 1));
+        int lineIdx = Math.clamp(relY / LINE_HEIGHT, 0, Math.max(0, this.visualLines.size() - 1));
         VisualLine line = this.visualLines.get(lineIdx);
 
         int relX = Math.max(0, (int) (mouseX - contentLeft));
@@ -731,7 +731,7 @@ public class DescriptionTextArea extends AbstractWidget {
 
         int contentHeight = this.visualLines.size() * LINE_HEIGHT;
         double maxScroll = Math.max(0.0, contentHeight - viewportHeight);
-        this.scrollOffset = Mth.clamp(this.scrollOffset, 0.0, maxScroll);
+        this.scrollOffset = Math.clamp(this.scrollOffset, 0.0, maxScroll);
         this.updateCaretCoords();
     }
 
@@ -739,7 +739,7 @@ public class DescriptionTextArea extends AbstractWidget {
         if (this.visualLines.isEmpty()) return;
         int lineIdx = this.findVisualLineForCursor();
         VisualLine line = this.visualLines.get(lineIdx);
-        int localCursor = Mth.clamp(this.cursor - line.start, 0, line.text.length());
+        int localCursor = Math.clamp(this.cursor - line.start, 0, line.text.length());
         this.caretScreenX = this.getX() + PADDING + this.font.width(line.text.substring(0, localCursor));
         this.caretScreenY = this.getY() + PADDING + lineIdx * LINE_HEIGHT - (int) this.scrollOffset;
     }

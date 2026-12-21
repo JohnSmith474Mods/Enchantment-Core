@@ -63,10 +63,10 @@ public class CodeTextArea extends AbstractWidget {
         String normalized = (newText == null ? "" : newText).replace("\r\n", "\n").replace('\r', '\n');
         if (normalized.equals(this.text)) return;
         this.text = normalized;
-        this.cursor = Mth.clamp(this.cursor, 0, this.text.length());
+        this.cursor = Math.clamp(this.cursor, 0, this.text.length());
         this.selectionAnchor = this.cursor;
         this.layoutDirty = true;
-        this.scrollOffset = Mth.clamp(this.scrollOffset, 0.0, this.getMaxScroll());
+        this.scrollOffset = Math.clamp(this.scrollOffset, 0.0, this.getMaxScroll());
     }
 
     public void tick() {
@@ -126,7 +126,7 @@ public class CodeTextArea extends AbstractWidget {
         } else if (bottom > this.scrollOffset + viewH) {
             this.scrollOffset = bottom - viewH;
         }
-        this.scrollOffset = Mth.clamp(this.scrollOffset, 0.0, this.getMaxScroll());
+        this.scrollOffset = Math.clamp(this.scrollOffset, 0.0, this.getMaxScroll());
     }
 
     private int findLineForIndex(int index) {
@@ -143,7 +143,7 @@ public class CodeTextArea extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         this.rebuildLinesIfNeeded();
         int x = this.getX();
         int y = this.getY();
@@ -184,7 +184,7 @@ public class CodeTextArea extends AbstractWidget {
         if (!this.readOnly && this.isFocused() && (this.blinkTick / 10) % 2 == 0) {
             int lineIdx = findLineForIndex(this.cursor);
             LineSpan span = this.lines.get(lineIdx);
-            int local = Mth.clamp(this.cursor - span.start, 0, span.text.length());
+            int local = Math.clamp(this.cursor - span.start, 0, span.text.length());
             int cx = contentLeft + this.font.width(span.text.substring(0, local));
             int cy = contentTop + lineIdx * LINE_HEIGHT - (int) this.scrollOffset;
             if (cy + LINE_HEIGHT >= y && cy <= y + h) {
@@ -223,7 +223,7 @@ public class CodeTextArea extends AbstractWidget {
     private int getIndexAt(double mouseX, double mouseY) {
         this.rebuildLinesIfNeeded();
         int relY = (int) (mouseY - (this.getY() + PADDING) + this.scrollOffset);
-        int lineIdx = Mth.clamp(relY / LINE_HEIGHT, 0, this.lines.size() - 1);
+        int lineIdx = Math.clamp(relY / LINE_HEIGHT, 0, this.lines.size() - 1);
         LineSpan span = this.lines.get(lineIdx);
         int relX = (int) (mouseX - (this.getX() + PADDING));
         int best = 0;
@@ -296,7 +296,7 @@ public class CodeTextArea extends AbstractWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!this.isMouseOver(mouseX, mouseY)) return false;
-        this.scrollOffset = Mth.clamp(this.scrollOffset - scrollY * LINE_HEIGHT * 2.5, 0.0, this.getMaxScroll());
+        this.scrollOffset = Math.clamp(this.scrollOffset - scrollY * LINE_HEIGHT * 2.5, 0.0, this.getMaxScroll());
         return true;
     }
 
@@ -319,19 +319,19 @@ public class CodeTextArea extends AbstractWidget {
         if (this.readOnly) {
             return switch (event.key()) {
                 case InputConstants.KEY_UP -> {
-                    this.scrollOffset = Mth.clamp(this.scrollOffset - LINE_HEIGHT * 2, 0.0, this.getMaxScroll());
+                    this.scrollOffset = Math.clamp(this.scrollOffset - LINE_HEIGHT * 2, 0.0, this.getMaxScroll());
                     yield true;
                 }
                 case InputConstants.KEY_DOWN -> {
-                    this.scrollOffset = Mth.clamp(this.scrollOffset + LINE_HEIGHT * 2, 0.0, this.getMaxScroll());
+                    this.scrollOffset = Math.clamp(this.scrollOffset + LINE_HEIGHT * 2, 0.0, this.getMaxScroll());
                     yield true;
                 }
                 case InputConstants.KEY_PAGEUP -> {
-                    this.scrollOffset = Mth.clamp(this.scrollOffset - pageStep, 0.0, this.getMaxScroll());
+                    this.scrollOffset = Math.clamp(this.scrollOffset - pageStep, 0.0, this.getMaxScroll());
                     yield true;
                 }
                 case InputConstants.KEY_PAGEDOWN -> {
-                    this.scrollOffset = Mth.clamp(this.scrollOffset + pageStep, 0.0, this.getMaxScroll());
+                    this.scrollOffset = Math.clamp(this.scrollOffset + pageStep, 0.0, this.getMaxScroll());
                     yield true;
                 }
                 case InputConstants.KEY_HOME -> {
@@ -471,10 +471,10 @@ public class CodeTextArea extends AbstractWidget {
     private void moveVertical(int delta, boolean shift) {
         this.rebuildLinesIfNeeded();
         int curLine = findLineForIndex(this.cursor);
-        int targetLine = Mth.clamp(curLine + delta, 0, this.lines.size() - 1);
+        int targetLine = Math.clamp(curLine + delta, 0, this.lines.size() - 1);
         int col = this.cursor - this.lines.get(curLine).start;
         LineSpan target = this.lines.get(targetLine);
-        this.cursor = Mth.clamp(target.start + col, target.start, target.end);
+        this.cursor = Math.clamp(target.start + col, target.start, target.end);
         if (!shift) this.selectionAnchor = this.cursor;
         this.ensureCursorVisible();
     }

@@ -70,7 +70,7 @@ public record AirSupplyEffect(
         int change = (int) (this.amount.calculate(enchantmentLevel) * volumeScalar);
         if (change == 0) return;
 
-        int newAir = Mth.clamp(victim.getAirSupply() + change, -20, victim.getMaxAirSupply());
+        int newAir = Math.clamp(victim.getAirSupply() + change, -20, victim.getMaxAirSupply());
         victim.setAirSupply(newAir);
     }
 

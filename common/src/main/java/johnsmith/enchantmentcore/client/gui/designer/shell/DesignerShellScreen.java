@@ -381,8 +381,8 @@ public abstract class DesignerShellScreen<T> extends Screen {
 
         this.sidebarX = this.shellX;
         this.sidebarW = isWide
-                ? Mth.clamp(this.shellW / 5, 165, 210)
-                : Mth.clamp((int) (this.shellW * 0.38F), 140, 190);
+                ? Math.clamp(this.shellW / 5, 165, 210)
+                : Math.clamp((int) (this.shellW * 0.38F), 140, 190);
         this.searchBarY = this.bodyBottom - SEARCH_BAR_H;
         this.treeBottom = Math.max(this.bodyTop + 58, this.searchBarY - 6);
         this.collapseBtnX = this.sidebarX;
@@ -526,8 +526,8 @@ public abstract class DesignerShellScreen<T> extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(gui, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor gui) {
+        super.extractBackground(gui);
 
         // 1. Header panel backdrop (exact Config Overhauled Landing Page vanilla list texture + top/bottom separators)
         DesignerTheme.drawVanillaPanel(gui, this.shellX, this.headerY, this.shellW, HEADER_H);
@@ -542,12 +542,19 @@ public abstract class DesignerShellScreen<T> extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        int mouseX = gui.mouseX();
+        int mouseY = gui.mouseY();
+        float partialTick = gui.partialTicks();
         int effMouseX = this.activeOverlay != null ? -1000 : mouseX;
         int effMouseY = this.activeOverlay != null ? -1000 : mouseY;
 
         // Native Screen render pipeline (invokes extractBackground + vanilla blur + separators + widgets)
-        super.extractRenderState(gui, effMouseX, effMouseY, partialTick);
+        if (this.activeOverlay != null) {
+            gui.extractWithoutMouse(() -> super.extractRenderState(gui));
+        } else {
+            super.extractRenderState(gui);
+        }
 
         // 1. Top Header Card contents
         renderHeaderCard(gui, effMouseX, effMouseY);
@@ -721,7 +728,11 @@ public abstract class DesignerShellScreen<T> extends Screen {
         gui.centeredText(this.font, mode.glyph(), this.collapseBtnX + SEARCH_BAR_H / 2, this.searchBarY + 6, 0xFFFFFFFF);
 
         // Search EditBox
-        this.searchBox.extractRenderState(gui, mouseX, mouseY, partialTick);
+        if (this.activeOverlay != null) {
+            gui.extractWithoutMouse(() -> this.searchBox.extractRenderState(gui));
+        } else {
+            this.searchBox.extractRenderState(gui);
+        }
 
         // Square 20x20 Clear Button [X]
         boolean hasQuery = !this.searchBox.getValue().isEmpty();
@@ -766,7 +777,7 @@ public abstract class DesignerShellScreen<T> extends Screen {
             cx += uniformW + gap;
         }
         if (focusedFooterTarget == null && this.focusRegion == FocusRegion.FOOTER && enabledCounter > 0) {
-            this.focusedFooterIndex = Mth.clamp(this.focusedFooterIndex, 0, enabledCounter - 1);
+            this.focusedFooterIndex = Math.clamp(this.focusedFooterIndex, 0, enabledCounter - 1);
         }
     }
 
@@ -921,7 +932,7 @@ public abstract class DesignerShellScreen<T> extends Screen {
         if (this.focusRegion != FocusRegion.HEADER) return null;
         List<HeaderButtonRect> targets = getFocusableHeaderTargets();
         if (targets.isEmpty()) return null;
-        int idx = Mth.clamp(this.focusedHeaderIndex, 0, targets.size() - 1);
+        int idx = Math.clamp(this.focusedHeaderIndex, 0, targets.size() - 1);
         return targets.get(idx);
     }
 
@@ -1253,7 +1264,7 @@ public abstract class DesignerShellScreen<T> extends Screen {
                     return true;
                 }
                 if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
-                    HeaderButtonRect hb = targets.get(Mth.clamp(this.focusedHeaderIndex, 0, targets.size() - 1));
+                    HeaderButtonRect hb = targets.get(Math.clamp(this.focusedHeaderIndex, 0, targets.size() - 1));
                     if (hb.onClick() != null) {
                         DesignerTheme.playClickSound();
                         hb.onClick().run();
@@ -1359,7 +1370,7 @@ public abstract class DesignerShellScreen<T> extends Screen {
                     return true;
                 }
                 if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
-                    HeaderButtonRect fb = targets.get(Mth.clamp(this.focusedFooterIndex, 0, targets.size() - 1));
+                    HeaderButtonRect fb = targets.get(Math.clamp(this.focusedFooterIndex, 0, targets.size() - 1));
                     if (fb.onClick() != null) {
                         DesignerTheme.playClickSound();
                         fb.onClick().run();
@@ -1416,7 +1427,7 @@ public abstract class DesignerShellScreen<T> extends Screen {
             case HEADER -> {
                 List<HeaderButtonRect> targets = getFocusableHeaderTargets();
                 if (!targets.isEmpty()) {
-                    int idx = Mth.clamp(this.focusedHeaderIndex, 0, targets.size() - 1);
+                    int idx = Math.clamp(this.focusedHeaderIndex, 0, targets.size() - 1);
                     HeaderButtonRect hb = targets.get(idx);
                     output.add(NarratedElementType.TITLE, Component.literal(hb.label() + ", button"));
                     output.add(NarratedElementType.POSITION, Component.literal(
@@ -1461,7 +1472,7 @@ public abstract class DesignerShellScreen<T> extends Screen {
             case FOOTER -> {
                 List<HeaderButtonRect> targets = getFocusableFooterTargets();
                 if (!targets.isEmpty()) {
-                    int idx = Mth.clamp(this.focusedFooterIndex, 0, targets.size() - 1);
+                    int idx = Math.clamp(this.focusedFooterIndex, 0, targets.size() - 1);
                     HeaderButtonRect fb = targets.get(idx);
                     output.add(NarratedElementType.TITLE, Component.literal(fb.label() + ", button"));
                     output.add(NarratedElementType.POSITION, Component.literal((idx + 1) + " of " + targets.size() + " in footer"));

@@ -1373,7 +1373,7 @@ public class SpellFieldDesignerScreen extends DesignerShellScreen<JsonObject> {
 
         ensureCodeAreaSynced(sel, isExportJson, isExportJava, isNodeJson, areaX, areaY, areaW, areaH);
         if (this.codeArea != null) {
-            this.codeArea.extractRenderState(gui, mouseX, mouseY, partialTick);
+            this.codeArea.extractRenderState(gui);
         }
     }
 
@@ -1563,7 +1563,7 @@ public class SpellFieldDesignerScreen extends DesignerShellScreen<JsonObject> {
         }
         List<PaneBtnRect> btns = getVisualPaneButtons();
         if (btns.isEmpty()) return null;
-        int idx = Mth.clamp(this.detailSubIndex, 0, btns.size() - 1);
+        int idx = Math.clamp(this.detailSubIndex, 0, btns.size() - 1);
         return btns.get(idx);
     }
 
@@ -1721,7 +1721,7 @@ public class SpellFieldDesignerScreen extends DesignerShellScreen<JsonObject> {
             case PANE_BUTTON -> {
                 List<PaneBtnRect> btns = getVisualPaneButtons();
                 if (!btns.isEmpty()) {
-                    int idx = Mth.clamp(this.detailSubIndex, 0, btns.size() - 1);
+                    int idx = Math.clamp(this.detailSubIndex, 0, btns.size() - 1);
                     PaneBtnRect btn = btns.get(idx);
                     output.add(NarratedElementType.TITLE, Component.literal(btn.label() + ", button"));
                     output.add(NarratedElementType.POSITION, Component.literal((idx + 1) + " of " + btns.size() + " in detail toolbar"));
@@ -1733,7 +1733,7 @@ public class SpellFieldDesignerScreen extends DesignerShellScreen<JsonObject> {
             }
             case PANE_CRUMB -> {
                 if (!this.paneCrumbs.isEmpty()) {
-                    int idx = Mth.clamp(this.detailSubIndex, 0, this.paneCrumbs.size() - 1);
+                    int idx = Math.clamp(this.detailSubIndex, 0, this.paneCrumbs.size() - 1);
                     CrumbHitRect cr = this.paneCrumbs.get(idx);
                     output.add(NarratedElementType.TITLE, Component.literal("Breadcrumb " + cr.label() + ", link"));
                     output.add(NarratedElementType.POSITION, Component.literal((idx + 1) + " of " + this.paneCrumbs.size()));
@@ -1887,7 +1887,7 @@ public class SpellFieldDesignerScreen extends DesignerShellScreen<JsonObject> {
                 List<PaneBtnRect> btns = getVisualPaneButtons();
                 if (!btns.isEmpty()) {
                     if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
-                        PaneBtnRect btn = btns.get(Mth.clamp(this.detailSubIndex, 0, btns.size() - 1));
+                        PaneBtnRect btn = btns.get(Math.clamp(this.detailSubIndex, 0, btns.size() - 1));
                         DesignerTheme.playClickSound();
                         btn.onClick().run();
                         this.triggerImmediateNarration(true);
@@ -1909,7 +1909,7 @@ public class SpellFieldDesignerScreen extends DesignerShellScreen<JsonObject> {
             case PANE_CRUMB -> {
                 if (!this.paneCrumbs.isEmpty()) {
                     if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
-                        CrumbHitRect cr = this.paneCrumbs.get(Mth.clamp(this.detailSubIndex, 0, this.paneCrumbs.size() - 1));
+                        CrumbHitRect cr = this.paneCrumbs.get(Math.clamp(this.detailSubIndex, 0, this.paneCrumbs.size() - 1));
                         DesignerTheme.playClickSound();
                         cr.onClick().run();
                         return true;

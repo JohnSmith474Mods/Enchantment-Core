@@ -439,11 +439,11 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
     }
 
     private EnchantmentTooltipFormatter activeFormatter() {
-        return this.formatters.get(Mth.clamp(this.formatterIndex, 0, this.formatters.size() - 1));
+        return this.formatters.get(Math.clamp(this.formatterIndex, 0, this.formatters.size() - 1));
     }
 
     private ItemStack activeHostItem() {
-        return this.hostItems.get(Mth.clamp(this.hostItemIndex, 0, this.hostItems.size() - 1));
+        return this.hostItems.get(Math.clamp(this.hostItemIndex, 0, this.hostItems.size() - 1));
     }
 
     private String activeTranslationKey() {
@@ -778,8 +778,8 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
 
     private String extractDiagnosticExcerpt(DynamicDescriptionParser.Diagnostic d) {
         if (this.draftText == null || this.draftText.isEmpty()) return "";
-        int s = Mth.clamp(d.startIndex(), 0, this.draftText.length());
-        int e = Mth.clamp(Math.max(s, d.endIndex()), s, this.draftText.length());
+        int s = Math.clamp(d.startIndex(), 0, this.draftText.length());
+        int e = Math.clamp(Math.max(s, d.endIndex()), s, this.draftText.length());
         if (s == e) return "At offset " + s;
         String token = this.draftText.substring(s, e).replace('\n', ' ');
         return "Token: " + token;
@@ -886,7 +886,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
         int availH = Math.max(100, (y + h - 8 - footerHintH) - previewTop);
 
         // Top ~38% Preview Card (clamped so both preview & editor stay spacious)
-        int previewH = Mth.clamp((int) (availH * 0.38), 66, 136);
+        int previewH = Math.clamp((int) (availH * 0.38), 66, 136);
         this.previewCardX = innerLeft;
         this.previewCardY = previewTop;
         this.previewCardW = innerW;
@@ -1082,7 +1082,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
 
         // --- Bottom Section: Syntax-Highlighted Multiline DescriptionTextArea ---
         if (this.editor != null) {
-            this.editor.extractRenderState(gui, mouseX, mouseY, partialTick);
+            this.editor.extractRenderState(gui);
         }
 
         // Compact footer hint inside the right pane
@@ -1120,7 +1120,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
         int viewportH = Math.max(16, cardH - 8);
         boolean hasScroll = contentH > viewportH;
         double maxScroll = Math.max(0.0, contentH - viewportH);
-        this.previewScroll = Mth.clamp(this.previewScroll, 0.0, maxScroll);
+        this.previewScroll = Math.clamp(this.previewScroll, 0.0, maxScroll);
 
         int clipRight = cardX + cardW - (hasScroll ? 8 : 2);
         gui.enableScissor(cardX + 2, cardY + 2, clipRight, cardY + cardH - 2);
@@ -1324,7 +1324,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
             this.selectedMentionIndex = 0;
             this.mentionScrollOffset = 0;
         } else {
-            this.selectedMentionIndex = Mth.clamp(this.selectedMentionIndex, 0, matches.size() - 1);
+            this.selectedMentionIndex = Math.clamp(this.selectedMentionIndex, 0, matches.size() - 1);
             clampMentionScroll();
         }
         computePopupBounds();
@@ -1400,7 +1400,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
             this.mentionScrollOffset = this.selectedMentionIndex - POPUP_MAX_VISIBLE + 1;
         }
         int maxScroll = Math.max(0, this.filteredMentions.size() - POPUP_MAX_VISIBLE);
-        this.mentionScrollOffset = Mth.clamp(this.mentionScrollOffset, 0, maxScroll);
+        this.mentionScrollOffset = Math.clamp(this.mentionScrollOffset, 0, maxScroll);
     }
 
     private void computePopupBounds() {
@@ -1503,7 +1503,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
         }
         List<PaneBtnRect> btns = getFocusablePaneButtons();
         if (btns.isEmpty()) return null;
-        int idx = Mth.clamp(this.detailSubBtnIndex, 0, btns.size() - 1);
+        int idx = Math.clamp(this.detailSubBtnIndex, 0, btns.size() - 1);
         return btns.get(idx);
     }
 
@@ -1581,7 +1581,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
     @Override
     protected void narrateCustomDetailPane(NarrationElementOutput output) {
         if (this.activeOverlay == null && isPopupVisible() && !this.filteredMentions.isEmpty()) {
-            int idx = Mth.clamp(this.selectedMentionIndex, 0, this.filteredMentions.size() - 1);
+            int idx = Math.clamp(this.selectedMentionIndex, 0, this.filteredMentions.size() - 1);
             MentionItem item = this.filteredMentions.get(idx);
             output.add(NarratedElementType.TITLE, Component.literal(item.displayLabel + ", " + item.kind.badge + " autocomplete suggestion"));
             output.add(NarratedElementType.POSITION, Component.literal((idx + 1) + " of " + this.filteredMentions.size()));
@@ -1594,7 +1594,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
         if (this.detailSubFocus == DetailSubFocus.PANE_BUTTON) {
             List<PaneBtnRect> btns = getFocusablePaneButtons();
             if (!btns.isEmpty()) {
-                int idx = Mth.clamp(this.detailSubBtnIndex, 0, btns.size() - 1);
+                int idx = Math.clamp(this.detailSubBtnIndex, 0, btns.size() - 1);
                 PaneBtnRect btn = btns.get(idx);
                 String title;
                 if (!btn.icon().isEmpty()) {
@@ -1658,7 +1658,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
                 && mouseX >= this.popupX && mouseX <= this.popupX + this.popupW
                 && mouseY >= this.popupY && mouseY <= this.popupY + this.popupH) {
             int maxScroll = Math.max(0, this.filteredMentions.size() - POPUP_MAX_VISIBLE);
-            this.mentionScrollOffset = Mth.clamp(this.mentionScrollOffset - (int) Math.signum(scrollY), 0, maxScroll);
+            this.mentionScrollOffset = Math.clamp(this.mentionScrollOffset - (int) Math.signum(scrollY), 0, maxScroll);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -1764,7 +1764,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
             int contentH = 22 + this.previewLines.size() * 11;
             int viewportH = Math.max(16, this.previewCardH - 8);
             double maxScroll = Math.max(0.0, contentH - viewportH);
-            this.previewScroll = Mth.clamp(this.previewScroll - scrollY * 14.0, 0.0, maxScroll);
+            this.previewScroll = Math.clamp(this.previewScroll - scrollY * 14.0, 0.0, maxScroll);
             return true;
         }
         return this.editor != null && this.editor.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -1775,7 +1775,7 @@ public class DescriptionBuilderScreen extends DesignerShellScreen<String> {
         if (this.detailSubFocus == DetailSubFocus.PANE_BUTTON) {
             List<PaneBtnRect> btns = getFocusablePaneButtons();
             if (!btns.isEmpty()) {
-                int idx = Mth.clamp(this.detailSubBtnIndex, 0, btns.size() - 1);
+                int idx = Math.clamp(this.detailSubBtnIndex, 0, btns.size() - 1);
                 int key = event.key();
                 if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
                     DesignerTheme.playClickSound();

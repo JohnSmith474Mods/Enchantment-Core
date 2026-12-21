@@ -6,7 +6,7 @@ import johnsmith.configoverhauled.api.client.gui.RenderableIcon;
 import johnsmith.configoverhauled.api.client.gui.SafeIconRenderer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -94,7 +94,7 @@ public interface EditorIcon {
     static EditorIcon ofTexture(Identifier texture) {
         if (texture == null) return EMPTY;
         return (gui, x, y) -> gui.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 x, y,
                 0.0F, 0.0F,

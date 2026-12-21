@@ -24,14 +24,14 @@ import net.minecraft.SharedConstants;
  */
 public final class Common {
 
-    private static BooleanSupplier devEnvironmentSupplier = () -> SharedConstants.IS_RUNNING_IN_IDE;
+    private static BooleanSupplier devEnvironmentSupplier = () -> SharedConstants.DEBUG_ENABLED;
 
     public static void initialize(ModLoadEvaluator modLoadEvaluator) {
-        initialize(modLoadEvaluator, () -> SharedConstants.IS_RUNNING_IN_IDE);
+        initialize(modLoadEvaluator, () -> SharedConstants.DEBUG_ENABLED);
     }
 
     public static void initialize(ModLoadEvaluator modLoadEvaluator, BooleanSupplier isDevEnvironment) {
-        devEnvironmentSupplier = isDevEnvironment != null ? isDevEnvironment : () -> SharedConstants.IS_RUNNING_IN_IDE;
+        devEnvironmentSupplier = isDevEnvironment != null ? isDevEnvironment : () -> SharedConstants.DEBUG_ENABLED;
         OrphanHandler.Provider.set(new Orphanage());
         ModLoadEvaluator.Provider.set(modLoadEvaluator);
         EnchantmentCore$DynamicPropertyTypeRegistry.initialize();

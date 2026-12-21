@@ -128,8 +128,9 @@ public abstract class EnchantmentEventsMixin {
      * Injects when an active shield successfully absorbs attack damage.
      */
     @Inject(method = "applyItemBlocking", at = @At("RETURN"))
-    private void enchantment_core$onShieldBlock(ServerLevel level, DamageSource damageSource, float damage, CallbackInfoReturnable<Float> cir) {
-        if (cir.getReturnValueF() > 0.0F) {
+    private void enchantment_core$onShieldBlock(ServerLevel level, DamageSource damageSource, float damage, CallbackInfoReturnable<Optional<Float>> cir) {
+        Optional<Float> blocked = cir.getReturnValue();
+        if (blocked != null && blocked.isPresent() && blocked.get() > 0.0F) {
             LivingEntity entity = (LivingEntity) (Object) this;
             EquipmentSlot slot = entity.getUsedItemHand() == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
             enchantment_core$evaluateEffect(entity.getUseItem(), slot, EnchantmentEffectComponents.SHIELD_BLOCK, damageSource);

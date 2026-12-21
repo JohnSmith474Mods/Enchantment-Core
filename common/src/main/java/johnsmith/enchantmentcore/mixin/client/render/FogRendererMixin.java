@@ -48,7 +48,7 @@ public abstract class FogRendererMixin {
             @Local(argsOnly = true) int renderDistanceInChunks
     ) {
         // 1. Extract required context directly from the Camera parameter
-        FogType fogType = camera.getFluidInCamera();
+        FogType fogType = camera.getFogType();
         Entity entity = camera.entity();
 
         if (fogType == FogType.NONE || !(entity instanceof LivingEntity livingEntity)) {

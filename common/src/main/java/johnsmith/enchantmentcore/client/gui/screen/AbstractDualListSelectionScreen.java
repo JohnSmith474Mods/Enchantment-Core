@@ -17,7 +17,7 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -277,16 +277,16 @@ public abstract class AbstractDualListSelectionScreen<T> extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         this.deferredTooltip = null;
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         this.extractHeader(guiGraphics);
 
         this.drawListHeader(guiGraphics, this.availableList, this.getAvailableHeaderTitle());
         this.drawListHeader(guiGraphics, this.selectedList, this.getSelectedHeaderTitle());
 
-        this.flushDeferredTooltip(guiGraphics, mouseX, mouseY);
+        this.flushDeferredTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     protected void drawListHeader(GuiGraphicsExtractor guiGraphics, ElementList list, MutableComponent title) {
@@ -298,7 +298,7 @@ public abstract class AbstractDualListSelectionScreen<T> extends Screen {
                 ? MENU_LIST_BACKGROUND
                 : INWORLD_MENU_LIST_BACKGROUND;
         guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 listBackground,
                 headerX,
                 headerY,
@@ -405,13 +405,13 @@ public abstract class AbstractDualListSelectionScreen<T> extends Screen {
         protected void extractListSeparators(GuiGraphicsExtractor guiGraphics) {
             Identifier headerSeparator = this.minecraft.level == null
                     ? Screen.HEADER_SEPARATOR
-                    : Screen.INWORLD_HEADER_SEPARATOR;
+                    : DesignerTheme.INWORLD_HEADER_SEPARATOR;
             Identifier footerSeparator = this.minecraft.level == null
                     ? Screen.FOOTER_SEPARATOR
-                    : Screen.INWORLD_FOOTER_SEPARATOR;
+                    : DesignerTheme.INWORLD_FOOTER_SEPARATOR;
             int panelTop = this.getY() - LIST_HEADER_HEIGHT;
             guiGraphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     headerSeparator,
                     this.getX(),
                     panelTop - 2,
@@ -423,7 +423,7 @@ public abstract class AbstractDualListSelectionScreen<T> extends Screen {
                     2
             );
             guiGraphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     footerSeparator,
                     this.getX(),
                     this.getBottom(),
@@ -487,7 +487,9 @@ public abstract class AbstractDualListSelectionScreen<T> extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovering) {
+            int mouseX = guiGraphics.mouseX();
+            int mouseY = guiGraphics.mouseY();
             int boxX = this.getX();
             int boxY = this.getY();
             int boxW = this.getWidth();
@@ -522,15 +524,15 @@ public abstract class AbstractDualListSelectionScreen<T> extends Screen {
                 guiGraphics.pose().translate(0, 0);
 
                 if (!sortable) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, overIcon ? this.highlightedSprite : this.sprite, left, top, 32, 32);
+                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, overIcon ? this.highlightedSprite : this.sprite, left, top, 32, 32);
                 } else {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, (overIcon && relX < 16) ? this.highlightedSprite : this.sprite, left, top, 32, 32);
+                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, (overIcon && relX < 16) ? this.highlightedSprite : this.sprite, left, top, 32, 32);
 
                     if (this.onMoveUp != null) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, (overIcon && relX >= 16 && relY < 16) ? MOVE_UP_HIGHLIGHTED : MOVE_UP, left, top, 32, 32);
+                        guiGraphics.blitSprite(GuiPipeline.TEXTURED, (overIcon && relX >= 16 && relY < 16) ? MOVE_UP_HIGHLIGHTED : MOVE_UP, left, top, 32, 32);
                     }
                     if (this.onMoveDown != null) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, (overIcon && relX >= 16 && relY >= 16) ? MOVE_DOWN_HIGHLIGHTED : MOVE_DOWN, left, top, 32, 32);
+                        guiGraphics.blitSprite(GuiPipeline.TEXTURED, (overIcon && relX >= 16 && relY >= 16) ? MOVE_DOWN_HIGHLIGHTED : MOVE_DOWN, left, top, 32, 32);
                     }
                 }
 
